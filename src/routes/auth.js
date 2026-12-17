@@ -1,0 +1,144 @@
+const express = require("express");
+const bcrypt = require("bcryptjs");
+const db = require("../db/pool");
+const env = require("../config/env");
+const { signAuthToken, authenticate, getClientIp } = require("../middleware/auth");
+const { issueCsrfToken } = require("../middleware/csrf");
+const { logAudit } = require("../services/audit");
+const { isValidPHMobile, normalizePHMobile } = require("../utils/time");
+
+const router = express.Router();
+
+router.get("/csrf", (req, res) => {
+  const csrfToken = issueCsrfToken(req, res);
+  res.json({ csrfToken });
+});
+
+router.post("/login", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const password = String(req.body.password || "");
+
+    const result = await db.query(
+      `SELECT u.*, r.name AS role_name
+       FROM users u
+       JOIN roles r ON r.id = u.role_id
+       WHERE u.email = $1`,
+      [email]
+    );
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: "Invalid staff email or password." });
+    }
+
+    const user = result.rows[0];
+    const valid = await bcrypt.compare(password, user.password_hash);
+    if (!valid) {
+      return res.status(401).json({ error: "Invalid staff email or password." });
+    }
+    if (!user.is_active) {
+      return res.status(403).json({ error: "Staff account is deactivated." });
+    }
+
+    const token = signAuthToken(user);
+    res.cookie("ejj_token", token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: env.nodeEnv === "production",
+      maxAge: 12 * 3600 * 1000,
+      path: "/",
+    });
+
+    await logAudit({
+      userId: user.id,
+      action: "STAFF_LOGIN",
+      entityType: "users",
+      entityId: user.id,
+      details: `Staff logged in (${user.role_name})`,
+      ipAddress: getClientIp(req),
+    });
+
+    res.json({
+      token,
+      user: {
+        id: user.id,
+        full_name: user.full_name,
+        mobile_number: user.mobile_number,
+        email: user.email,
+        role: user.role_name,
+        preferred_language: user.preferred_language,
+      },
+    });
+  } catch (err) {
+    console.error("Staff login error:", err);
+    res.status(500).json({ error: "Login failed." });
+  }
+});
+
+router.post("/logout", (_req, res) => {
+  res.clearCookie("ejj_token", { path: "/" });
+  res.json({ message: "Logged out." });
+});
+
+router.get("/me", authenticate, (req, res) => {
+  res.json({ user: req.user });
+});
+
+router.put("/profile", authenticate, async (req, res) => {
+  try {
+    const fullName = String(req.body.fullName || req.user.full_name).trim();
+    const mobile = normalizePHMobile(req.body.mobileNumber || req.user.mobile_number);
+    const preferredLanguage = req.body.preferredLanguage === "fil" ? "fil" : "en";
+    const newPassword = req.body.newPassword ? String(req.body.newPassword) : "";
+
+    if (fullName.length < 2) {
+      return res.status(400).json({ error: "Full name must be at least 2 characters." });
+    }
+    if (!isValidPHMobile(mobile)) {
+      return res.status(400).json({ error: "Mobile number must follow Philippine format +639XXXXXXXXX." });
+    }
+
+    if (newPassword) {
+      if (newPassword.length < 8) {
+        return res.status(400).json({ error: "New password must be at least 8 characters." });
+      }
+      const newHash = await bcrypt.hash(newPassword, 10);
+      await db.query(
+        `UPDATE users SET full_name = $1, mobile_number = $2, preferred_language = $3, password_hash = $4, updated_at = NOW()
+         WHERE id = $5`,
+        [fullName, mobile, preferredLanguage, newHash, req.user.id]
+      );
+    } else {
+      await db.query(
+        `UPDATE users SET full_name = $1, mobile_number = $2, preferred_language = $3, updated_at = NOW()
+         WHERE id = $4`,
+        [fullName, mobile, preferredLanguage, req.user.id]
+      );
+    }
+
+    const updated = await db.query(
+      `SELECT u.id, u.full_name, u.mobile_number, u.email, u.preferred_language, r.name AS role
+       FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1`,
+      [req.user.id]
+    );
+    res.json({ message: "Staff profile updated.", user: updated.rows[0] });
+  } catch (err) {
+    console.error("Profile update error:", err);
+    res.status(500).json({ error: "Failed to update profile." });
+  }
+});
+
+router.post("/fcm-token", authenticate, async (req, res) => {
+  try {
+    const fcmToken = String(req.body.fcmToken || "").trim();
+    if (!fcmToken) return res.status(400).json({ error: "FCM token is required." });
+    await db.query("UPDATE users SET fcm_token = $1, updated_at = NOW() WHERE id = $2", [
+      fcmToken,
+      req.user.id,
+    ]);
+    res.json({ message: "Push notification token registered." });
+  } catch {
+    res.status(500).json({ error: "Failed to save FCM token." });
+  }
+});
+
+module.exports = router;

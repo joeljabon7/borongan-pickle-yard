@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BORONGAN PICKLE YARD — Court Booking &amp; Management (PH)</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css?v=20261217t" />
+</head>
+<body>
+  <!-- Top Dark Arena Header -->
+  <nav class="navbar navbar-expand-lg sticky-top sports-navbar py-2">
+    <div class="container-xxl">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white me-2 flex-grow-1 flex-lg-grow-0 flex-lg-shrink-0" href="#" id="brand-home-link" data-action="go-home-book" style="min-width: 0;">
+        <span class="brand-icon-box flex-shrink-0"><i class="bi bi-dribbble"></i></span>
+        <div class="min-w-0" style="min-width: 0;">
+          <span class="fw-800 lh-1 brand-title-text" id="brand-app-name">BORONGAN PICKLE YARD</span>
+          <small class="brand-subtext d-block text-truncate" id="brand-subtitle" data-i18n="brandSub">Borongan • Philippines</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler d-none border-0 text-white ms-auto flex-shrink-0 p-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2 lh-1"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <!-- Center Primary Navigation -->
+        <ul class="navbar-nav mx-lg-auto my-2 my-lg-0 gap-2 gap-lg-1 align-items-center justify-content-center nav-center-shell" role="tablist">
+          <!-- Hidden tab trigger for main booking view -->
+          <li class="nav-item d-none" role="presentation">
+            <button class="nav-link active" id="nav-book-tab" type="button" role="tab" aria-controls="tab-book" aria-selected="true"></button>
+          </li>
+          <li class="nav-item d-none d-lg-block" role="presentation">
+            <button type="button" class="nav-link mode-nav-btn rounded-pill px-3 px-lg-2 px-xl-3 d-inline-flex align-items-center gap-2 text-nowrap active" data-mode-toggle="court_rental">
+              <i class="bi bi-grid"></i>
+              <span>Court Rental</span>
+            </button>
+          </li>
+          <li class="nav-item d-none d-lg-block" role="presentation">
+            <button type="button" class="nav-link mode-nav-btn rounded-pill px-3 px-lg-2 px-xl-3 d-inline-flex align-items-center gap-2 text-nowrap" data-mode-toggle="open_play">
+              <i class="bi bi-people"></i>
+              <span>Open Play</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-3 px-lg-2 px-xl-3 position-relative d-inline-flex align-items-center gap-2 text-nowrap" id="nav-dashboard-tab" type="button" role="tab" aria-controls="tab-dashboard" aria-selected="false">
+              <i class="bi bi-ticket-perforated"></i>
+              <span data-i18n="navDashboard">Reservations</span>
+              <span class="nav-booked-badge badge rounded-pill" id="nav-booked-count" title="Verified booked reservations">0</span>
+            </button>
+          </li>
+        </ul>
+
+        <!-- Right Utility Controls (Centered on Mobile) -->
+        <div class="d-flex flex-wrap flex-lg-nowrap align-items-center justify-content-center justify-content-lg-end gap-2 pt-2 pt-lg-0 pb-1 pb-lg-0 flex-shrink-0 nav-utility-group">
+          <!-- Advisory / Notifications Icon -->
+          <button
+            type="button"
+            class="btn btn-outline-light btn-sm rounded-circle position-relative nav-notif-btn flex-shrink-0"
+            id="btn-nav-advisories"
+            data-bs-toggle="modal"
+            data-bs-target="#advisoriesModal"
+            title="Advisories &amp; Announcements"
+            aria-label="Advisories &amp; Announcements"
+          >
+            <i class="bi bi-bell"></i>
+            <span class="nav-notif-dot d-none" id="nav-advisory-count">0</span>
+          </button>
+
+          <!-- Refresh Availability & Reservations Icon -->
+          <button
+            type="button"
+            class="btn btn-outline-light btn-sm rounded-circle nav-notif-btn flex-shrink-0"
+            id="btn-refresh-calendar"
+            title="Refresh Availability &amp; Reservations"
+            aria-label="Refresh Availability &amp; Reservations"
+          >
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+
+          <!-- Language Switcher -->
+          <div class="lang-switch-shell flex-shrink-0" role="group" aria-label="Language">
+            <button type="button" class="lang-switch-btn active" data-lang="en">EN</button>
+            <button type="button" class="lang-switch-btn" data-lang="fil">FIL</button>
+          </div>
+
+          <!-- Compact Account / Staff Dropdown Menu -->
+          <div class="dropdown flex-shrink-0" id="nav-account-dropdown">
+            <button
+              class="btn btn-outline-light btn-sm rounded-pill d-inline-flex align-items-center gap-1 nav-account-btn dropdown-toggle"
+              type="button"
+              id="btn-nav-account-menu"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              title="Staff &amp; Account Menu"
+              aria-label="Staff &amp; Account Menu"
+            >
+              <i class="bi bi-person-circle"></i>
+              <span class="nav-account-role-short text-uppercase d-none" id="nav-account-role-short">Admin</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 mt-2 nav-account-menu" aria-labelledby="btn-nav-account-menu">
+              <li id="auth-guest-controls">
+                <button class="dropdown-item d-flex align-items-center gap-2 py-2" id="btn-open-auth" type="button">
+                  <i class="bi bi-shield-lock text-court-blue"></i>
+                  <span data-i18n="staffLoginBtn">Staff Login</span>
+                </button>
+              </li>
+              <li id="auth-user-controls" class="d-none">
+                <div class="px-3 py-2 border-bottom">
+                  <div class="fw-bold small text-court-blue text-truncate" id="nav-user-name" style="max-width: 190px;">Staff</div>
+                  <span class="badge bg-pickle-green text-white text-uppercase" style="font-size: 0.62rem;" id="nav-user-role">admin</span>
+                </div>
+                <button class="dropdown-item d-flex align-items-center gap-2 py-2" id="btn-menu-admin-portal" type="button">
+                  <i class="bi bi-shield-check text-pickle-green"></i>
+                  <span data-i18n="navAdmin">Admin Portal</span>
+                </button>
+                <button class="dropdown-item d-flex align-items-center gap-2 py-2" id="btn-menu-scan-qr" type="button">
+                  <i class="bi bi-qr-code-scan text-court-blue"></i>
+                  <span>Scan Customer QR</span>
+                </button>
+                <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" id="btn-logout" type="button">
+                  <i class="bi bi-box-arrow-right"></i>
+                  <span>Logout</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Primary Nav Bar (<lg phones: Court Rental | Open Play | Reservations [count]) -->
+  <div class="mobile-mode-bar d-lg-none py-2 px-2">
+    <div class="container-xl px-0 d-flex justify-content-center">
+      <div class="mode-switch-shell mobile-primary-shell mx-auto justify-content-center" role="tablist" aria-label="Mobile Primary Navigation">
+        <button type="button" class="mode-switch-btn d-inline-flex align-items-center justify-content-center gap-1 active" data-mode-toggle="court_rental">
+          <i class="bi bi-grid"></i>
+          <span>Court Rental</span>
+        </button>
+        <button type="button" class="mode-switch-btn d-inline-flex align-items-center justify-content-center gap-1" data-mode-toggle="open_play">
+          <i class="bi bi-people"></i>
+          <span>Open Play</span>
+        </button>
+        <button type="button" class="mode-switch-btn d-inline-flex align-items-center justify-content-center gap-1" data-mobile-nav="dashboard" id="mobile-dashboard-tab">
+          <i class="bi bi-ticket-perforated"></i>
+          <span data-i18n="navDashboard">Reservations</span>
+          <span class="nav-booked-badge badge rounded-pill" id="mobile-booked-count">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container-xl my-3 pb-5">
+    <div class="tab-content">
+      <!-- ==================== TAB 1: BOOK & CALENDAR ==================== -->
+      <div class="tab-pane fade show active" id="tab-book" role="tabpanel">
+        <!-- Horizontal Date Cards Strip + Filter Controls -->
+        <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 mb-3">
+          <div id="date-strip-container" class="date-strip-scroll flex-grow-1 w-100" style="min-width: 0;"></div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0 w-100 w-lg-auto">
+            <input type="date" class="form-control form-control-sm date-picker-compact" id="calendar-date-input" title="Jump to any date" />
+            <select class="form-select form-select-sm rounded-pill px-3 filter-pill-select" id="calendar-env-select">
+              <option value="all">All Courts</option>
+              <option value="Indoor">Indoor</option>
+              <option value="Outdoor">Outdoor</option>
+            </select>
+          </div>
+          <!-- Hidden select kept in sync for i18n/state compatibility -->
+          <select class="d-none" id="calendar-booking-type">
+            <option value="court_rental">Court Rental</option>
+            <option value="open_play">Open Play</option>
+          </select>
+        </div>
+
+        <!-- Side-by-Side Court Availability Matrix / Open Play Batches -->
+        <div id="courts-calendar-container"></div>
+      </div>
+
+      <!-- ==================== TAB 2: MY BOOKINGS (SIMPLE & CLEAN) ==================== -->
+      <div class="tab-pane fade" id="tab-dashboard" role="tabpanel">
+        <div class="mybookings-shell mx-auto">
+          <!-- Top Header Bar -->
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <button type="button" class="btn btn-light mybookings-back-btn shadow-sm" data-action="go-home-book" aria-label="Back to Courts">
+              <i class="bi bi-arrow-left"></i>
+            </button>
+            <h2 class="h5 fw-800 mb-0 text-court-blue text-center" data-i18n="navDashboard">Reservations</h2>
+            <span style="width: 38px;"></span>
+          </div>
+
+          <!-- Search Card -->
+          <div class="card border-0 shadow-sm mybookings-search-card mb-3">
+            <div class="card-body p-3">
+              <label for="lookup-query-input" class="form-label small text-muted fw-semibold mb-2">
+                Search by Reference or Reservation ID
+              </label>
+              <form id="lookup-form" class="d-flex gap-2 align-items-center">
+                <input
+                  type="text"
+                  class="form-control mybookings-search-input"
+                  id="lookup-query-input"
+                  placeholder="e.g. PKL-2026-1001, PH-PAY-..., or #1"
+                />
+                <button class="btn btn-pickle mybookings-find-btn px-4 flex-shrink-0" type="submit">
+                  Find
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Segmented Filter Pill Switch (Upcoming | All) -->
+          <div class="mybookings-tabs-shell shadow-sm mb-3" role="group" aria-label="Filter reservations">
+            <button type="button" class="mybookings-tab-btn active" data-bookings-filter="upcoming">Upcoming</button>
+            <button type="button" class="mybookings-tab-btn" data-bookings-filter="all">All</button>
+          </div>
+
+          <!-- Personal Lookup Results (Only when searched or saved on this device) -->
+          <div class="row g-3 mb-4" id="customer-bookings-list"></div>
+
+          <!-- Public Booked Date & Time Schedule (Visible to Everyone: Court Rental & Open Play) -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="small fw-bold text-uppercase text-muted">
+              <i class="bi bi-calendar-check me-1 text-pickle-green"></i>Reservations Schedule (Date &amp; Time)
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Schedule mode filter">
+              <button type="button" class="btn btn-outline-secondary active" data-public-mode="all">All</button>
+              <button type="button" class="btn btn-outline-secondary" data-public-mode="court_rental">Court Rental</button>
+              <button type="button" class="btn btn-outline-secondary" data-public-mode="open_play">Open Play</button>
+            </div>
+          </div>
+          <div class="row g-2" id="public-booked-list"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: ADMIN & MANAGEMENT DASHBOARD ==================== -->
+      <div class="tab-pane fade" id="tab-admin" role="tabpanel">
+        <!-- Admin Sub-tabs -->
+        <ul class="nav nav-pills sports-subtabs flex-wrap gap-2 mb-3" role="tablist">
+          <li class="nav-item"><button class="nav-link active text-nowrap" data-bs-toggle="pill" data-bs-target="#adm-bookings" type="button"><i class="bi bi-calendar-check me-1"></i>Overview &amp; Bookings</button></li>
+          <li class="nav-item"><button class="nav-link text-nowrap" data-bs-toggle="pill" data-bs-target="#adm-payments" type="button"><i class="bi bi-wallet2 me-1"></i>Payments &amp; Proofs</button></li>
+          <li class="nav-item"><button class="nav-link text-nowrap" data-bs-toggle="pill" data-bs-target="#adm-courts" type="button"><i class="bi bi-grid-1x2 me-1"></i>Courts &amp; Open Play</button></li>
+          <li class="nav-item"><button class="nav-link text-nowrap" data-bs-toggle="pill" data-bs-target="#adm-pricing" type="button"><i class="bi bi-tags me-1"></i>Pricing &amp; Blocks</button></li>
+          <li class="nav-item"><button class="nav-link text-nowrap" data-bs-toggle="pill" data-bs-target="#adm-customers" type="button"><i class="bi bi-people me-1"></i>Customers</button></li>
+          <li class="nav-item"><button class="nav-link text-nowrap" data-bs-toggle="pill" data-bs-target="#adm-reports" type="button"><i class="bi bi-bar-chart me-1"></i>Reports</button></li>
+          <li class="nav-item"><button class="nav-link text-nowrap" data-bs-toggle="pill" data-bs-target="#adm-comms" type="button"><i class="bi bi-megaphone me-1"></i>Announcements</button></li>
+          <li class="nav-item"><button class="nav-link text-nowrap" data-bs-toggle="pill" data-bs-target="#adm-settings" type="button"><i class="bi bi-sliders me-1"></i>Settings</button></li>
+          <li class="nav-item"><button class="nav-link text-nowrap" data-bs-toggle="pill" data-bs-target="#adm-security" type="button"><i class="bi bi-shield-lock me-1"></i>Audit &amp; Backup</button></li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="adm-bookings">
+            <!-- Daily Overview KPIs (Today Only) -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-uppercase text-muted"><i class="bi bi-sun me-1 text-pickle-green"></i>Daily Overview <span id="adm-overview-date-label"></span></span>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm kpi-card kpi-blue h-100"><div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">Daily Bookings</div>
+                  <div class="fs-4 fw-800 text-court-blue" id="kpi-total-bookings">0</div>
+                </div></div>
+              </div>
+              <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm kpi-card h-100"><div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">Daily Confirmed</div>
+                  <div class="fs-4 fw-800 text-pickle-green" id="kpi-today-bookings">0</div>
+                </div></div>
+              </div>
+              <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm kpi-card h-100"><div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">Daily Revenue</div>
+                  <div class="fs-5 fw-800 text-pickle-green" id="kpi-revenue">₱0.00</div>
+                </div></div>
+              </div>
+              <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm kpi-card kpi-blue h-100"><div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">Daily Pending Pay</div>
+                  <div class="fs-4 fw-800 text-warning" id="kpi-pending-payments">0</div>
+                </div></div>
+              </div>
+              <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm kpi-card h-100"><div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">Active Courts</div>
+                  <div class="fs-4 fw-800 text-court-blue" id="kpi-active-courts">0</div>
+                </div></div>
+              </div>
+              <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm kpi-card kpi-blue h-100"><div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">Daily Cancelled</div>
+                  <div class="fs-4 fw-800 text-danger" id="kpi-cancelled">0</div>
+                </div></div>
+              </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+              <div class="card-body">
+                <div class="row g-2 mb-3 align-items-center">
+                  <div class="col-md-5"><input type="text" class="form-control form-control-sm" id="adm-booking-search" placeholder="Search reference, player, address, contact, court..." /></div>
+                  <div class="col-md-3">
+                    <select class="form-select form-select-sm" id="adm-booking-status">
+                      <option value="all">All Statuses</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Confirmed">Confirmed</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Cancelled">Cancelled</option>
+                      <option value="Rejected">Rejected</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4 text-md-end d-flex flex-wrap justify-content-md-end gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" id="btn-test-timesup-alarm" title="Enable &amp; test court time's-up alarm sound">
+                      <i class="bi bi-alarm me-1"></i> Test Alarm
+                    </button>
+                    <button type="button" class="btn btn-sm btn-pickle rounded-pill px-3 fw-bold" id="btn-open-qr-scanner">
+                      <i class="bi bi-qr-code-scan me-1"></i> Scan Customer QR
+                    </button>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table align-middle table-hover mb-0 small">
+                    <thead class="table-light text-uppercase text-muted">
+                      <tr><th>Ref</th><th>Player &amp; Address</th><th>Court &amp; Schedule</th><th>Amount</th><th>Status / Pay</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody id="adm-bookings-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="adm-payments">
+            <div class="card border-0 shadow-sm">
+              <div class="table-responsive">
+                <table class="table align-middle mb-0 small">
+                  <thead class="table-light text-uppercase text-muted">
+                    <tr><th>Pay Ref</th><th>Booking / Payer</th><th>Method</th><th>Amount</th><th>Status</th><th>Proof</th><th class="text-end">Verify / Cash</th></tr>
+                  </thead>
+                  <tbody id="adm-payments-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="adm-courts">
+            <ul class="nav nav-pills sports-inner-pills gap-2 mb-3" role="tablist">
+              <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#adm-courts-panel" type="button">
+                  <i class="bi bi-grid me-1"></i> Courts &amp; Rates
+                </button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-hours-panel" type="button">
+                  <i class="bi bi-clock me-1"></i> Operating Hours
+                </button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-batches-panel" type="button">
+                  <i class="bi bi-people-fill me-1"></i> Open Play Batches
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="adm-courts-panel">
+                <div class="card border-0 shadow-sm">
+                  <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <h3 class="h6 fw-bold mb-0">Court Directory &amp; Rates</h3>
+                    <button class="btn btn-pickle btn-sm" id="btn-adm-add-court" type="button"><i class="bi bi-plus-lg me-1"></i> Add Court</button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0 small">
+                      <thead class="table-light text-uppercase text-muted">
+                        <tr><th>Code</th><th>Court Name</th><th>Env / Surface</th><th>Hourly Rate (₱)</th><th>Status</th><th class="text-end">Actions</th></tr>
+                      </thead>
+                      <tbody id="adm-courts-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-pane fade" id="adm-hours-panel">
+                <div class="card border-0 shadow-sm">
+                  <div class="card-header bg-white py-3">
+                    <h3 class="h6 fw-bold mb-0"><i class="bi bi-clock me-1 text-court-blue"></i> Time Availability Manager (Open &amp; Close Court Hours)</h3>
+                  </div>
+                  <div class="card-body">
+                    <form id="adm-schedule-form" class="row g-2 align-items-end mb-3">
+                      <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Select Court</label>
+                        <select class="form-select form-select-sm" id="sched-court-select" required></select>
+                      </div>
+                      <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Day</label>
+                        <select class="form-select form-select-sm" id="sched-day-select">
+                          <option value="all">All Days (Sun–Sat)</option>
+                          <option value="0">Sunday</option>
+                          <option value="1">Monday</option>
+                          <option value="2">Tuesday</option>
+                          <option value="3">Wednesday</option>
+                          <option value="4">Thursday</option>
+                          <option value="5">Friday</option>
+                          <option value="6">Saturday</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Open Time</label>
+                        <select class="form-select form-select-sm mono" id="sched-open-time"></select>
+                      </div>
+                      <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Close Time</label>
+                        <select class="form-select form-select-sm mono" id="sched-close-time"></select>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Day Status</label>
+                        <select class="form-select form-select-sm" id="sched-is-open">
+                          <option value="true">Open</option>
+                          <option value="false">Closed All Day</option>
+                        </select>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Midday Close Start (Break)</label>
+                        <select class="form-select form-select-sm mono" id="sched-break-start"></select>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Midday Close End (Reopen)</label>
+                        <select class="form-select form-select-sm mono" id="sched-break-end"></select>
+                      </div>
+                      <div class="col-md-6 text-md-end">
+                        <button class="btn btn-pickle btn-sm px-4" type="submit">
+                          <i class="bi bi-check2-circle me-1"></i> Save Time Availability
+                        </button>
+                      </div>
+                    </form>
+
+                    <div class="small fw-semibold text-muted mb-2">
+                      Click any hour below to toggle <strong>Open</strong> (Green) or <strong>Close</strong> (Gray):
+                    </div>
+                    <div id="sched-hours-matrix" class="calendar-grid"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-pane fade" id="adm-batches-panel">
+                <div class="card border-0 shadow-sm">
+                  <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                      <h3 class="h6 fw-bold mb-0"><i class="bi bi-people-fill me-1 text-pickle-green"></i> Open Play Schedule Hours &amp; Batch Sessions</h3>
+                      <div class="small text-muted">Define fixed Open Play batches (e.g., 5:00 PM – 9:00 PM, 9:00 PM – 1:00 AM) with per-person rate &amp; max players.</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="btn-batch-cancel-edit">Cancel Edit</button>
+                  </div>
+                  <div class="card-body">
+                    <form id="adm-batch-form" class="row g-2 align-items-end mb-4">
+                      <input type="hidden" id="batch-id" />
+                      <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Court</label>
+                        <select class="form-select form-select-sm" id="batch-court-id" required></select>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Batch / Session Name</label>
+                        <input type="text" class="form-control form-control-sm" id="batch-name" placeholder="Batch 1 Open Play" required />
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Schedule Day</label>
+                        <select class="form-select form-select-sm" id="batch-day-select">
+                          <option value="all">Every Day (Sun–Sat)</option>
+                          <option value="0">Sunday</option>
+                          <option value="1">Monday</option>
+                          <option value="2">Tuesday</option>
+                          <option value="3">Wednesday</option>
+                          <option value="4">Thursday</option>
+                          <option value="5">Friday</option>
+                          <option value="6">Saturday</option>
+                          <option value="date">Specific Date Only</option>
+                        </select>
+                      </div>
+                      <div class="col-md-3 d-none" id="batch-specific-date-wrap">
+                        <label class="form-label small fw-semibold mb-1">Specific Date</label>
+                        <input type="date" class="form-control form-control-sm" id="batch-specific-date" />
+                      </div>
+                      <div class="col-6 col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Time Start</label>
+                        <select class="form-select form-select-sm mono" id="batch-start-time" required></select>
+                      </div>
+                      <div class="col-6 col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Time End</label>
+                        <select class="form-select form-select-sm mono" id="batch-end-time" required></select>
+                      </div>
+                      <div class="col-6 col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Rate (₱ / Person)</label>
+                        <input type="number" step="0.01" min="0" class="form-control form-control-sm" id="batch-price" value="100" required />
+                      </div>
+                      <div class="col-6 col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Max Players</label>
+                        <input type="number" min="1" max="16" class="form-control form-control-sm" id="batch-max-players" value="16" required />
+                      </div>
+                      <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Level</label>
+                        <select class="form-select form-select-sm" id="batch-skill-level">
+                          <option value="All Levels">All Levels</option>
+                          <option value="Beginner">Beginner</option>
+                          <option value="Intermediate">Intermediate</option>
+                          <option value="Advanced">Advanced</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2">
+                        <button class="btn btn-pickle btn-sm w-100" type="submit" id="btn-batch-submit">
+                          <i class="bi bi-plus-circle me-1"></i> Save Batch
+                        </button>
+                      </div>
+                    </form>
+
+                    <div class="table-responsive">
+                      <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light text-uppercase text-muted">
+                          <tr>
+                            <th>Batch Name</th>
+                            <th>Court</th>
+                            <th>Schedule</th>
+                            <th>Hours</th>
+                            <th>Rate / Person</th>
+                            <th>Max</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody id="adm-batches-tbody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="adm-pricing">
+            <div class="row g-4">
+              <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-header bg-white py-3"><h3 class="h6 fw-bold mb-0">Pricing Rules (Weekday, Weekend, Holidays, Events)</h3></div>
+                  <div class="card-body">
+                    <form id="adm-pricing-form" class="row g-2 mb-3">
+                      <div class="col-md-5"><input type="text" class="form-control form-control-sm" id="rule-name" placeholder="Rule Name (e.g. Fiesta)" required /></div>
+                      <div class="col-md-4">
+                        <select class="form-select form-select-sm" id="rule-type">
+                          <option value="holiday">Holiday</option>
+                          <option value="special_event">Special Event</option>
+                          <option value="weekend">Weekend</option>
+                          <option value="weekday">Weekday</option>
+                          <option value="peak">Peak Hours</option>
+                        </select>
+                      </div>
+                      <div class="col-md-3"><input type="number" step="0.05" class="form-control form-control-sm" id="rule-mult" value="1.25" required /></div>
+                      <div class="col-md-5"><input type="date" class="form-control form-control-sm" id="rule-date" /></div>
+                      <div class="col-md-3"><input type="time" class="form-control form-control-sm" id="rule-start" /></div>
+                      <div class="col-md-2"><input type="time" class="form-control form-control-sm" id="rule-end" /></div>
+                      <div class="col-md-2"><button class="btn btn-court btn-sm w-100" type="submit">Add</button></div>
+                    </form>
+                    <ul class="list-group small" id="adm-pricing-list"></ul>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-header bg-white py-3"><h3 class="h6 fw-bold mb-0">Manual Court Blocks (Maintenance / Tournaments)</h3></div>
+                  <div class="card-body">
+                    <form id="adm-block-form" class="row g-2 mb-3">
+                      <div class="col-md-4"><select class="form-select form-select-sm" id="blk-court" required></select></div>
+                      <div class="col-md-4"><input type="date" class="form-control form-control-sm" id="blk-date" required /></div>
+                      <div class="col-md-2"><input type="time" class="form-control form-control-sm" id="blk-start" value="08:00" required /></div>
+                      <div class="col-md-2"><input type="time" class="form-control form-control-sm" id="blk-end" value="12:00" required /></div>
+                      <div class="col-md-9"><input type="text" class="form-control form-control-sm" id="blk-reason" placeholder="Reason (e.g., Borongan Cup Tournament)" required /></div>
+                      <div class="col-md-3"><button class="btn btn-danger btn-sm w-100" type="submit">Block</button></div>
+                    </form>
+                    <ul class="list-group small" id="adm-blocks-list"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="adm-customers">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white py-3"><h3 class="h6 fw-bold mb-0">Guest Customers (From Reservations)</h3></div>
+              <div class="table-responsive">
+                <table class="table align-middle mb-0 small">
+                  <thead class="table-light text-uppercase text-muted">
+                    <tr><th>Name</th><th>Address</th><th>Contact No.</th><th>Email</th><th>Bookings / Spent</th><th>Last Play</th></tr>
+                  </thead>
+                  <tbody id="adm-customers-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="adm-reports">
+            <div class="row g-3 mb-3">
+              <div class="col-6 col-md-3"><div class="card border-0 shadow-sm kpi-card p-3"><div class="small text-muted fw-semibold">Daily Revenue</div><div class="fs-4 fw-800 text-pickle-green" id="rep-daily">₱0.00</div><div class="small text-muted mt-1">Bookings: <strong id="rep-bookings-daily">0</strong></div></div></div>
+              <div class="col-6 col-md-3"><div class="card border-0 shadow-sm kpi-card kpi-blue p-3"><div class="small text-muted fw-semibold">Weekly Revenue (7d)</div><div class="fs-4 fw-800 text-court-blue" id="rep-weekly">₱0.00</div><div class="small text-muted mt-1">Bookings: <strong id="rep-bookings-weekly">0</strong></div></div></div>
+              <div class="col-6 col-md-3"><div class="card border-0 shadow-sm kpi-card p-3"><div class="small text-muted fw-semibold">Monthly Revenue</div><div class="fs-4 fw-800 text-pickle-green" id="rep-monthly">₱0.00</div><div class="small text-muted mt-1">Bookings: <strong id="rep-bookings-monthly">0</strong></div></div></div>
+              <div class="col-6 col-md-3"><div class="card border-0 shadow-sm kpi-card kpi-blue p-3"><div class="small text-muted fw-semibold">Annual Revenue</div><div class="fs-4 fw-800 text-court-blue" id="rep-annual">₱0.00</div><div class="small text-muted mt-1">Bookings: <strong id="rep-bookings-annual">0</strong></div></div></div>
+            </div>
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <div class="card border-0 shadow-sm p-3">
+                  <h3 class="h6 fw-bold mb-3">Court Utilization</h3>
+                  <div id="rep-utilization-list" class="d-flex flex-column gap-2"></div>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <div class="card border-0 shadow-sm p-3">
+                  <h3 class="h6 fw-bold mb-3">Booking &amp; Payment Breakdown</h3>
+                  <div id="rep-stats-breakdown" class="small"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="adm-comms">
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <div class="card border-0 shadow-sm p-4">
+                  <h3 class="h6 fw-bold mb-3">Publish Announcement &amp; Send Push Alert</h3>
+                  <form id="adm-announcement-form">
+                    <div class="mb-2"><input type="text" class="form-control" id="ann-title" placeholder="Headline (e.g., Holiday Promo 20% Off)" required /></div>
+                    <div class="mb-2">
+                      <select class="form-select" id="ann-category">
+                        <option value="promotion">Promotion</option>
+                        <option value="holiday">Holiday Schedule</option>
+                        <option value="tournament">Tournament</option>
+                        <option value="advisory">Facility Advisory</option>
+                      </select>
+                    </div>
+                    <div class="mb-3"><textarea class="form-control" id="ann-body" rows="3" placeholder="Message to customers &amp; players..." required></textarea></div>
+                    <button class="btn btn-pickle" type="submit"><i class="bi bi-megaphone me-1"></i> Publish &amp; Notify</button>
+                  </form>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <div class="card border-0 shadow-sm p-4">
+                  <h3 class="h6 fw-bold mb-2">Reservation Reminders</h3>
+                  <p class="small text-muted">Trigger FCM push + SMS reminders for all confirmed bookings scheduled today or tomorrow.</p>
+                  <button class="btn btn-court" id="btn-send-reminders" type="button">
+                    <i class="bi bi-send-check me-1"></i> Send Upcoming Reminders Now
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Web App Settings Tab -->
+          <div class="tab-pane fade" id="adm-settings">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h3 class="h6 fw-bold mb-0"><i class="bi bi-sliders text-court-blue me-1"></i> Web App Settings (Saved to Real Database)</h3>
+                <span class="badge bg-pickle-green" id="settings-db-badge">Persistent DB</span>
+              </div>
+              <form id="adm-settings-form" class="card-body p-4">
+                <div class="row g-3">
+                  <div class="col-12"><div class="small fw-bold text-uppercase text-court-blue border-bottom pb-1">Facility &amp; Branding</div></div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Web App / Club Name</label>
+                    <input type="text" class="form-control" id="set-app-name" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Location / Subtitle</label>
+                    <input type="text" class="form-control" id="set-brand-subtitle" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Hero Headline</label>
+                    <input type="text" class="form-control" id="set-hero-title" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Hero Description</label>
+                    <input type="text" class="form-control" id="set-hero-subtitle" required />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Club Contact Phone</label>
+                    <input type="text" class="form-control" id="set-club-phone" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Club Email</label>
+                    <input type="email" class="form-control" id="set-club-email" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Facility Address</label>
+                    <input type="text" class="form-control" id="set-club-address" />
+                  </div>
+
+                  <div class="col-12 mt-4"><div class="small fw-bold text-uppercase text-court-blue border-bottom pb-1">Booking &amp; Policy Rules</div></div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Cancel / Reschedule Cutoff (Hours)</label>
+                    <input type="number" class="form-control" id="set-cutoff-hours" min="0" max="72" required />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Advance Booking Window (Days)</label>
+                    <input type="number" class="form-control" id="set-advance-days" min="1" max="365" required />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Open Play Max Players (1–16)</label>
+                    <input type="number" class="form-control" id="set-op-max" min="1" max="16" required />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Default Language</label>
+                    <select class="form-select" id="set-default-lang">
+                      <option value="en">English (EN)</option>
+                      <option value="fil">Filipino (FIL)</option>
+                    </select>
+                  </div>
+
+                  <div class="col-12 mt-4"><div class="small fw-bold text-uppercase text-court-blue border-bottom pb-1">Philippine Payment Settings</div></div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold">GCash Account Name</label>
+                    <input type="text" class="form-control" id="set-gcash-name" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold">GCash Number</label>
+                    <input type="text" class="form-control" id="set-gcash-number" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Maya Account Name</label>
+                    <input type="text" class="form-control" id="set-maya-name" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Maya Number</label>
+                    <input type="text" class="form-control" id="set-maya-number" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Bank Transfer Details</label>
+                    <input type="text" class="form-control" id="set-bank-details" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold d-block">Enabled Payment Methods</label>
+                    <div class="d-flex flex-wrap gap-3 pt-1" id="set-payment-methods">
+                      <label class="form-check-label small"><input type="checkbox" class="form-check-input me-1" value="GCash" checked />GCash</label>
+                      <label class="form-check-label small"><input type="checkbox" class="form-check-input me-1" value="Maya" checked />Maya</label>
+                      <label class="form-check-label small"><input type="checkbox" class="form-check-input me-1" value="Bank Transfer" checked />Bank Transfer</label>
+                      <label class="form-check-label small"><input type="checkbox" class="form-check-input me-1" value="Cash Payment" checked />Cash Payment</label>
+                      <label class="form-check-label small"><input type="checkbox" class="form-check-input me-1" value="Pay at Venue" checked />Pay at Venue</label>
+                    </div>
+                  </div>
+
+                  <div class="col-12 mt-3">
+                    <label class="form-label small fw-semibold mb-1">Online Payment QR Code Images <span class="text-muted fw-normal">(PNG, JPG, WEBP — shown to customers at checkout &amp; receipt modal)</span></label>
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        <div class="border rounded-3 p-3 bg-light h-100 d-flex flex-column justify-content-between">
+                          <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                              <span class="small fw-bold text-court-blue">GCash QR Code</span>
+                              <span class="badge text-bg-secondary" id="set-gcash-qr-badge">None</span>
+                            </div>
+                            <div class="text-center bg-white border rounded p-2 mb-2 d-flex align-items-center justify-content-center" style="min-height: 136px;">
+                              <img id="set-gcash-qr-preview" src="" alt="GCash QR Preview" class="img-fluid d-none" style="max-height: 120px; object-fit: contain;" />
+                              <span id="set-gcash-qr-empty" class="small text-muted"><i class="bi bi-qr-code d-block fs-3 mb-1"></i>No QR uploaded</span>
+                            </div>
+                          </div>
+                          <div>
+                            <input type="file" class="form-control form-control-sm mb-2" id="set-gcash-qr-file" accept=".png,.jpg,.jpeg,.webp" />
+                            <button type="button" class="btn btn-sm btn-outline-danger w-100 d-none" id="btn-remove-gcash-qr">
+                              <i class="bi bi-trash me-1"></i> Remove GCash QR
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="border rounded-3 p-3 bg-light h-100 d-flex flex-column justify-content-between">
+                          <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                              <span class="small fw-bold text-court-blue">Maya QR Code</span>
+                              <span class="badge text-bg-secondary" id="set-maya-qr-badge">None</span>
+                            </div>
+                            <div class="text-center bg-white border rounded p-2 mb-2 d-flex align-items-center justify-content-center" style="min-height: 136px;">
+                              <img id="set-maya-qr-preview" src="" alt="Maya QR Preview" class="img-fluid d-none" style="max-height: 120px; object-fit: contain;" />
+                              <span id="set-maya-qr-empty" class="small text-muted"><i class="bi bi-qr-code d-block fs-3 mb-1"></i>No QR uploaded</span>
+                            </div>
+                          </div>
+                          <div>
+                            <input type="file" class="form-control form-control-sm mb-2" id="set-maya-qr-file" accept=".png,.jpg,.jpeg,.webp" />
+                            <button type="button" class="btn btn-sm btn-outline-danger w-100 d-none" id="btn-remove-maya-qr">
+                              <i class="bi bi-trash me-1"></i> Remove Maya QR
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="border rounded-3 p-3 bg-light h-100 d-flex flex-column justify-content-between">
+                          <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                              <span class="small fw-bold text-court-blue">Bank / QRPh Code</span>
+                              <span class="badge text-bg-secondary" id="set-bank-qr-badge">None</span>
+                            </div>
+                            <div class="text-center bg-white border rounded p-2 mb-2 d-flex align-items-center justify-content-center" style="min-height: 136px;">
+                              <img id="set-bank-qr-preview" src="" alt="Bank Transfer QR Preview" class="img-fluid d-none" style="max-height: 120px; object-fit: contain;" />
+                              <span id="set-bank-qr-empty" class="small text-muted"><i class="bi bi-qr-code d-block fs-3 mb-1"></i>No QR uploaded</span>
+                            </div>
+                          </div>
+                          <div>
+                            <input type="file" class="form-control form-control-sm mb-2" id="set-bank-qr-file" accept=".png,.jpg,.jpeg,.webp" />
+                            <button type="button" class="btn btn-sm btn-outline-danger w-100 d-none" id="btn-remove-bank-qr">
+                              <i class="bi bi-trash me-1"></i> Remove Bank QR
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4">
+                  <button class="btn btn-pickle px-4" type="submit">
+                    <i class="bi bi-save me-1"></i> Save Web App Settings
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="adm-security">
+            <div class="card border-0 shadow-sm mb-3 p-3 d-flex flex-row flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <h3 class="h6 fw-bold mb-0">Real Database Backup &amp; Recovery</h3>
+                <div class="small text-muted">Download full JSON snapshot of all 15 tables or validate a recovery file.</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-court btn-sm" id="btn-db-backup" type="button"><i class="bi bi-download me-1"></i> Download Backup</button>
+                <label class="btn btn-outline-secondary btn-sm mb-0">
+                  <i class="bi bi-upload me-1"></i> Validate Restore
+                  <input type="file" id="input-db-restore" accept="application/json" hidden />
+                </label>
+              </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white py-3"><h3 class="h6 fw-bold mb-0">Security Audit Logs</h3></div>
+              <ul class="list-group list-group-flush small" id="adm-audit-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== RESERVATION & HOURS CALCULATOR MODAL ==================== -->
+  <div class="modal fade booking-popup-modal" id="bookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg overflow-hidden">
+        <div class="modal-header bg-court-blue text-white py-3">
+          <h5 class="modal-title h6 fw-bold mb-0">
+            <i class="bi bi-receipt me-2"></i><span data-i18n="bookingSummary">Booking Details</span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3 p-md-4">
+          <form id="guest-booking-form" novalidate>
+            <div class="bg-light rounded-3 p-3 mb-3 border">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-court-blue" id="sel-court-name">--</span>
+                <span class="badge bg-pickle-green text-white" id="sel-mode-badge">Fixed Time</span>
+              </div>
+              <div class="small text-muted mb-2">
+                <i class="bi bi-calendar-event me-1"></i><span id="sel-date-label">--</span>
+              </div>
+              <div class="small fw-semibold text-court-blue bg-white border rounded px-2 py-1 mb-2 d-none" id="sel-batch-banner"></div>
+
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="form-label small fw-semibold mb-1">Time Start</label>
+                  <select class="form-select form-select-sm mono" id="sel-time-start"></select>
+                </div>
+                <div class="col-6" id="sel-end-group">
+                  <label class="form-label small fw-semibold mb-1">Time End</label>
+                  <select class="form-select form-select-sm mono" id="sel-time-end"></select>
+                </div>
+              </div>
+
+              <div class="row g-2 mb-2 d-none" id="sel-players-group">
+                <div class="col-12">
+                  <label class="form-label small fw-semibold mb-1" id="sel-players-label">Number of Players</label>
+                  <input type="number" class="form-control form-control-sm" id="sel-player-count" min="1" max="16" value="1" />
+                  <div class="form-text text-court-blue" id="sel-op-remaining">Per-player rate applies (up to 16 players max).</div>
+                  <div class="small mt-1 p-2 rounded bg-white border d-none" id="sel-op-roster-box"></div>
+                </div>
+              </div>
+
+              <hr class="my-2" />
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">Hours Counted</span>
+                <strong class="mono text-court-blue" id="sel-hours-count">0 hrs</strong>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="small fw-semibold">Computed Amount</span>
+                <span class="fs-4 fw-800 text-pickle-green" id="sel-total-price">₱0.00</span>
+              </div>
+            </div>
+
+            <!-- Guest Customer Fields -->
+            <div class="mb-2">
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1">Full Name *</label>
+              <input type="text" class="form-control form-control-sm" id="cust-name" placeholder="Juan Dela Cruz" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1">Address *</label>
+              <input type="text" class="form-control form-control-sm" id="cust-address" placeholder="Brgy. Songco, Borongan City, Eastern Samar" required />
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-bold text-uppercase text-muted mb-1">Contact No. *</label>
+                <input type="tel" class="form-control form-control-sm" id="cust-contact" placeholder="0917 555 1234" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold text-uppercase text-muted mb-1">Email *</label>
+                <input type="email" class="form-control form-control-sm" id="cust-email" placeholder="juan@email.com" required />
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1" data-i18n="selectPayment">
+                Philippine Payment Method
+              </label>
+              <select class="form-select form-select-sm" id="booking-payment-method">
+                <option value="GCash">GCash</option>
+                <option value="Maya">Maya</option>
+                <option value="Bank Transfer">Bank Transfer (InstaPay / PESONet)</option>
+                <option value="Cash Payment">Cash Payment</option>
+                <option value="Pay at Venue">Pay at Venue</option>
+              </select>
+            </div>
+
+            <div class="alert alert-light border py-2 px-3 small mb-2" id="payment-method-hint"></div>
+
+            <div class="mb-1">
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1">Match Notes (Optional)</label>
+              <input type="text" class="form-control form-control-sm" id="booking-notes-input" placeholder="e.g., Doubles match, bringing own paddles" />
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer bg-light py-2 px-3">
+          <button class="btn btn-outline-secondary btn-sm px-3" id="btn-cancel-booking" type="button">
+            Cancel
+          </button>
+          <button class="btn btn-pickle btn-sm flex-grow-1 py-2" id="btn-submit-booking" type="submit" form="guest-booking-form">
+            <i class="bi bi-check2-circle me-1"></i> <span data-i18n="submitBooking">Confirm &amp; Submit</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STAFF LOGIN MODAL (ADMIN & MANAGEMENT ONLY) ==================== -->
+  <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-court-blue text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-shield-lock me-2"></i>Administrator &amp; Management Login</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="small text-muted mb-3">Customers do not need an account—just pick a schedule on the calendar to reserve.</p>
+          <form id="login-form">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Staff Email</label>
+              <input type="email" class="form-control" id="login-email" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Password</label>
+              <input type="password" class="form-control" id="login-password" required />
+            </div>
+            <button class="btn btn-pickle w-100 mb-3" type="submit">Sign In to Admin Portal</button>
+          </form>
+          <div class="border-top pt-2">
+            <div class="small text-muted mb-2">Demo Staff Accounts:</div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-outline-success" data-demo-login="manager@ejjpickleball.ph|Manager@1234">Manager</button>
+              <button type="button" class="btn btn-sm btn-outline-dark" data-demo-login="admin@ejjpickleball.ph|Admin@1234">Admin</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAYMENT PROOF & ELECTRONIC RECEIPT MODAL ==================== -->
+  <div class="modal fade" id="receiptModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-pickle-green text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-qr-code-scan me-2"></i>Court Pass, Payment &amp; Electronic Receipt</h5>
+          <button type="button" class="btn-close btn-close-white no-print" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="receipt-modal-body"></div>
+        <div class="modal-footer bg-light no-print">
+          <button class="btn btn-outline-dark btn-sm" id="btn-print-receipt" type="button"><i class="bi bi-printer me-1"></i> Print Receipt / QR</button>
+          <button class="btn btn-court btn-sm" data-bs-dismiss="modal" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TIME AVAILABILITY OVERVIEW MODAL ==================== -->
+  <div class="modal fade" id="timeAvailabilityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-court-blue text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-clock me-2"></i>Daily Court Time Availability (Open &amp; Close Schedule)</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0 text-center small">
+              <thead class="table-light" id="avail-matrix-head"></thead>
+              <tbody id="avail-matrix-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-court btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESCHEDULE MODAL ==================== -->
+  <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-court-blue text-white">
+          <h5 class="modal-title fw-bold">Reschedule Reservation</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="reschedule-form">
+          <div class="modal-body p-4">
+            <input type="hidden" id="resched-booking-id" />
+            <input type="hidden" id="resched-booking-ref" />
+            <input type="hidden" id="resched-verify-contact" />
+            <div class="mb-3"><label class="form-label small fw-semibold">Court</label><select class="form-select" id="resched-court"></select></div>
+            <div class="mb-3"><label class="form-label small fw-semibold">New Date</label><input type="date" class="form-control" id="resched-date" required /></div>
+            <div class="row g-2 mb-3">
+              <div class="col-6"><label class="form-label small fw-semibold">New Time Start</label><input type="time" class="form-control" id="resched-time" step="1800" required /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">New Time End</label><input type="time" class="form-control" id="resched-end-time" step="1800" required /></div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-pickle">Confirm Reschedule</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN COURT MODAL ==================== -->
+  <div class="modal fade" id="adminCourtModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-court-blue text-white">
+          <h5 class="modal-title fw-bold" id="adm-court-modal-title">Add Court</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="adm-court-form">
+          <div class="modal-body p-4">
+            <input type="hidden" id="adm-court-id" />
+            <div class="row g-2">
+              <div class="col-4"><label class="form-label small fw-semibold">Code</label><input type="text" class="form-control" id="adm-court-code" placeholder="C3" required /></div>
+              <div class="col-8"><label class="form-label small fw-semibold">Name</label><input type="text" class="form-control" id="adm-court-name" required /></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Environment</label><select class="form-select" id="adm-court-env"><option>Indoor</option><option>Outdoor</option><option>Covered</option></select></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Court Rate (₱/hr)</label><input type="number" class="form-control" id="adm-court-rate" required /></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Open Play (₱/p/hr)</label><input type="number" class="form-control" id="adm-court-op-rate" value="150" required /></div>
+              <div class="col-12"><label class="form-label small fw-semibold">Surface</label><input type="text" class="form-control" id="adm-court-surface" value="USAPA Tournament Acrylic" required /></div>
+              <div class="col-12"><label class="form-label small fw-semibold">Description</label><textarea class="form-control" id="adm-court-desc" rows="2"></textarea></div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-pickle">Save Court</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN OPEN PLAY BATCH MODAL ==================== -->
+  <div class="modal fade" id="adminBatchModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-court-blue text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-people-fill me-2"></i>Edit Open Play Batch</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="adm-edit-batch-form">
+          <div class="modal-body p-4">
+            <input type="hidden" id="edit-batch-id" />
+            <div class="row g-2">
+              <div class="col-12">
+                <label class="form-label small fw-semibold mb-1">Court</label>
+                <select class="form-select" id="edit-batch-court-id" required></select>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold mb-1">Batch / Session Name</label>
+                <input type="text" class="form-control" id="edit-batch-name" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold mb-1">Schedule Day</label>
+                <select class="form-select" id="edit-batch-day-select">
+                  <option value="all">Every Day (Sun–Sat)</option>
+                  <option value="0">Sunday</option>
+                  <option value="1">Monday</option>
+                  <option value="2">Tuesday</option>
+                  <option value="3">Wednesday</option>
+                  <option value="4">Thursday</option>
+                  <option value="5">Friday</option>
+                  <option value="6">Saturday</option>
+                  <option value="date">Specific Date Only</option>
+                </select>
+              </div>
+              <div class="col-md-6 d-none" id="edit-batch-specific-date-wrap">
+                <label class="form-label small fw-semibold mb-1">Specific Date</label>
+                <input type="date" class="form-control" id="edit-batch-specific-date" />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Time Start</label>
+                <select class="form-select mono" id="edit-batch-start-time" required></select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Time End</label>
+                <select class="form-select mono" id="edit-batch-end-time" required></select>
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Rate (₱ / Person)</label>
+                <input type="number" step="0.01" min="0" class="form-control" id="edit-batch-price" required />
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Max Players</label>
+                <input type="number" min="1" max="16" class="form-control" id="edit-batch-max-players" required />
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Level</label>
+                <select class="form-select" id="edit-batch-skill-level">
+                  <option value="All Levels">All Levels</option>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-pickle">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Bottom Session Checkout Bar (Appears when consecutive slots selected) -->
+  <div id="floating-booking-bar" class="floating-booking-bar d-none">
+    <div class="container-xl d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="text-white small">
+        <div class="fw-bold d-flex align-items-center gap-2">
+          <span class="badge bg-pickle-green" id="float-court-name">Court 1</span>
+          <span class="mono" id="float-time-range">--</span>
+        </div>
+        <div class="text-white-50" id="float-hours-meta">1 hour selected &bull; Tap more hours to extend</div>
+      </div>
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        <div class="text-end me-1">
+          <div class="text-white-50" style="font-size:0.68rem;">Total</div>
+          <div class="fw-800 fs-5 text-emerald-bright lh-1" id="float-total-amount">₱0.00</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" id="btn-float-clear">Clear</button>
+        <button type="button" class="btn btn-sm btn-pickle rounded-pill px-3 fw-bold" id="btn-float-proceed">
+          Book Now <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advisories & Announcements Modal -->
+  <div class="modal fade" id="advisoriesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header modal-court-header">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-bell me-2 text-pickle-green"></i>Advisories &amp; Announcements
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3" id="advisories-modal-body">
+          <div class="text-center text-muted py-4 small">No active advisories at the moment.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Utility Bar (Styled like bottom app bar: Alerts, Refresh, Language, Staff) -->
+  <nav class="mobile-bottom-dock d-lg-none" aria-label="Mobile Utility Menu">
+    <div class="mobile-bottom-grid">
+      <button
+        type="button"
+        class="mobile-dock-item"
+        id="btn-mobile-advisories"
+        data-bs-toggle="modal"
+        data-bs-target="#advisoriesModal"
+        aria-label="Advisories &amp; Announcements"
+      >
+        <span class="mobile-dock-icon position-relative">
+          <i class="bi bi-bell"></i>
+          <span class="mobile-dock-badge d-none" id="mobile-advisory-count">0</span>
+        </span>
+        <span class="mobile-dock-label">Alerts</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-dock-item"
+        id="btn-mobile-refresh"
+        aria-label="Refresh Schedule"
+      >
+        <span class="mobile-dock-icon">
+          <i class="bi bi-arrow-clockwise"></i>
+        </span>
+        <span class="mobile-dock-label">Refresh</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-dock-item"
+        id="btn-mobile-lang"
+        aria-label="Switch Language"
+      >
+        <span class="mobile-dock-icon">
+          <i class="bi bi-translate"></i>
+        </span>
+        <span class="mobile-dock-label" id="mobile-lang-label">EN</span>
+      </button>
+
+      <div class="dropup mobile-dock-dropup" id="mobile-account-dropdown">
+        <button
+          type="button"
+          class="mobile-dock-item dropdown-toggle"
+          id="btn-mobile-account-menu"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-label="Staff &amp; Account Menu"
+        >
+          <span class="mobile-dock-icon mobile-dock-icon-accent" id="mobile-account-icon-box">
+            <i class="bi bi-person-circle"></i>
+          </span>
+          <span class="mobile-dock-label" id="mobile-account-label">Staff</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 mb-2 nav-account-menu" aria-labelledby="btn-mobile-account-menu">
+          <li id="mobile-auth-guest">
+            <button class="dropdown-item d-flex align-items-center gap-2 py-2" id="btn-mobile-open-auth" type="button">
+              <i class="bi bi-shield-lock text-court-blue"></i>
+              <span data-i18n="staffLoginBtn">Staff Login</span>
+            </button>
+          </li>
+          <li id="mobile-auth-user" class="d-none">
+            <div class="px-3 py-2 border-bottom">
+              <div class="fw-bold small text-court-blue text-truncate" id="mobile-user-name" style="max-width: 190px;">Staff</div>
+              <span class="badge bg-pickle-green text-white text-uppercase" style="font-size: 0.62rem;" id="mobile-user-role">admin</span>
+            </div>
+            <button class="dropdown-item d-flex align-items-center gap-2 py-2" id="btn-mobile-menu-admin" type="button">
+              <i class="bi bi-shield-check text-pickle-green"></i>
+              <span data-i18n="navAdmin">Admin Portal</span>
+            </button>
+            <button class="dropdown-item d-flex align-items-center gap-2 py-2" id="btn-mobile-menu-scan-qr" type="button">
+              <i class="bi bi-qr-code-scan text-court-blue"></i>
+              <span>Scan Customer QR</span>
+            </button>
+            <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" id="btn-mobile-logout" type="button">
+              <i class="bi bi-box-arrow-right"></i>
+              <span>Logout</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Admin / Management QR Scanner Modal -->
+  <div class="modal fade" id="qrScannerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header modal-court-header">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-qr-code-scan me-2 text-pickle-green"></i>Scan Customer QR Pass
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3 p-md-4">
+          <div class="row g-3">
+            <!-- Camera / Photo / Manual Input -->
+            <div class="col-lg-6">
+              <div class="qr-scanner-viewport mb-2" id="qr-camera-box">
+                <video id="qr-video-preview" playsinline muted class="qr-video-el d-none"></video>
+                <div class="qr-reticle d-none" id="qr-reticle"></div>
+                <div class="qr-camera-placeholder text-center p-3" id="qr-camera-placeholder">
+                  <i class="bi bi-camera-video fs-1 text-pickle-green mb-2 d-block"></i>
+                  <div class="small fw-semibold text-white mb-1">Camera QR Scanner</div>
+                  <div class="text-white-50" style="font-size: 0.74rem;" id="qr-camera-status-msg">
+                    Tap Start Camera to scan a customer's booking QR pass, or take/upload a QR photo below.
+                  </div>
+                </div>
+              </div>
+              <canvas id="qr-decode-canvas" class="d-none"></canvas>
+
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <button type="button" class="btn btn-sm btn-pickle flex-grow-1 fw-bold" id="btn-qr-start-cam">
+                  <i class="bi bi-camera-video me-1"></i> Start Camera
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="btn-qr-stop-cam">
+                  <i class="bi bi-stop-circle me-1"></i> Stop
+                </button>
+                <label class="btn btn-sm btn-outline-primary flex-grow-1 fw-semibold mb-0" for="qr-scan-file-input">
+                  <i class="bi bi-camera me-1"></i> Photo / Upload QR
+                </label>
+                <input type="file" id="qr-scan-file-input" accept="image/*" capture="environment" class="d-none" />
+              </div>
+
+              <form id="qr-scan-manual-form" class="d-flex gap-2">
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  id="qr-scan-manual-input"
+                  placeholder="Scan/paste QR code or ref (e.g. PKL-2026-1001)"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-sm btn-court px-3 flex-shrink-0">Verify</button>
+              </form>
+            </div>
+
+            <!-- Scan Verification Result -->
+            <div class="col-lg-6">
+              <div id="qr-scan-result" class="border rounded-4 p-3 h-100 bg-light d-flex flex-column justify-content-center align-items-center text-center">
+                <i class="bi bi-qr-code fs-1 text-muted mb-2"></i>
+                <div class="fw-bold text-court-blue small mb-1">Ready to Confirm Schedule</div>
+                <div class="text-muted small">
+                  Scan a customer's QR pass or enter their booking reference to verify schedule, payment proof, and check-in.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Court Rental Time's Up Alarm Modal -->
+  <div class="modal fade" id="timesUpModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header timesup-modal-header text-white">
+          <h5 class="modal-title fw-800 d-flex align-items-center gap-2">
+            <i class="bi bi-alarm-fill timesup-ring-icon fs-4"></i>
+            <span>TIME'S UP — RENTAL COURT ENDED</span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" id="btn-timesup-close-x" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3 p-md-4">
+          <div class="small text-muted mb-2 fw-semibold">
+            The scheduled court rental time has finished. Review the details below and stop the alarm:
+          </div>
+          <div id="timesup-modal-list" class="d-flex flex-column gap-2"></div>
+        </div>
+        <div class="modal-footer bg-light justify-content-between">
+          <span class="small text-danger fw-semibold"><i class="bi bi-volume-up-fill me-1"></i>Alarm Active</span>
+          <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold" id="btn-timesup-dismiss">
+            <i class="bi bi-bell-slash me-1"></i> Stop Alarm &amp; Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-container"></div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <script src="/js/jsQR.js?v=20261217t"></script>
+  <script src="/js/i18n.js?v=20261217t"></script>
+  <script src="/js/app.js?v=20261217t"></script>
+</body>
+</html>

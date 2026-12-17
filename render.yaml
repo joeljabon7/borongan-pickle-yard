@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: borongan-pickle-yard
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_MODE
+        value: postgres
+      - key: TIMEZONE
+        value: Asia/Manila
+      - key: APP_NAME
+        value: BORONGAN PICKLE YARD
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
