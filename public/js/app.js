@@ -41,7 +41,10 @@
 
   const bookingModalEl = document.getElementById("bookingModal");
   const bookingModal = new bootstrap.Modal(bookingModalEl);
-  const authModal = new bootstrap.Modal(document.getElementById("authModal"));
+  const authModalEl = document.getElementById("authModal");
+  const authModal = new bootstrap.Modal(authModalEl);
+  const changePwModalEl = document.getElementById("changePasswordModal");
+  const changePwModal = changePwModalEl ? new bootstrap.Modal(changePwModalEl) : null;
   const receiptModal = new bootstrap.Modal(document.getElementById("receiptModal"));
   const rescheduleModal = new bootstrap.Modal(document.getElementById("rescheduleModal"));
   const adminCourtModal = new bootstrap.Modal(document.getElementById("adminCourtModal"));
@@ -2923,12 +2926,62 @@
       }
     });
 
-    document.querySelectorAll("[data-demo-login]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const [em, pw] = btn.dataset.demoLogin.split("|");
-        document.getElementById("login-email").value = em;
-        document.getElementById("login-password").value = pw;
-      });
+    document.getElementById("btn-toggle-login-pw")?.addEventListener("click", () => {
+      const pwEl = document.getElementById("login-password");
+      const btnIcon = document.querySelector("#btn-toggle-login-pw i");
+      if (!pwEl) return;
+      const show = pwEl.type === "password";
+      pwEl.type = show ? "text" : "password";
+      if (btnIcon) btnIcon.className = show ? "bi bi-eye-slash" : "bi bi-eye";
+    });
+
+    authModalEl?.addEventListener("hidden.bs.modal", () => {
+      const pwEl = document.getElementById("login-password");
+      if (pwEl) {
+        pwEl.value = "";
+        pwEl.type = "password";
+      }
+      const btnIcon = document.querySelector("#btn-toggle-login-pw i");
+      if (btnIcon) btnIcon.className = "bi bi-eye";
+    });
+
+    const openChangePwModal = () => {
+      if (!state.user) return;
+      document.getElementById("change-password-form")?.reset();
+      changePwModal?.show();
+    };
+    document.getElementById("btn-menu-change-pw")?.addEventListener("click", openChangePwModal);
+    document.getElementById("btn-mobile-menu-change-pw")?.addEventListener("click", openChangePwModal);
+
+    document.getElementById("change-password-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const currentPassword = document.getElementById("cp-current-pw").value;
+      const newPassword = document.getElementById("cp-new-pw").value;
+      const confirmPassword = document.getElementById("cp-confirm-pw").value;
+      if (newPassword.length < 8) {
+        toast("New password must be at least 8 characters.", "warning");
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        toast("New password and confirmation do not match.", "warning");
+        return;
+      }
+      try {
+        await api("/api/auth/profile", {
+          method: "PUT",
+          body: JSON.stringify({
+            fullName: state.user.full_name,
+            mobileNumber: state.user.mobile_number,
+            preferredLanguage: state.user.preferred_language || "en",
+            currentPassword,
+            newPassword,
+          }),
+        });
+        changePwModal?.hide();
+        toast("Staff password updated successfully!", "success");
+      } catch (err) {
+        toast(err.message, "danger");
+      }
     });
 
     document.getElementById("login-form").addEventListener("submit", async (e) => {
@@ -2942,6 +2995,7 @@
           }),
         });
         state.user = data.user;
+        document.getElementById("login-password").value = "";
         authModal.hide();
         updateAuthUI();
         toast(`Signed in as ${data.user.full_name} (${data.user.role}).`, "success");

@@ -572,7 +572,52 @@ async function runTests() {
     const delBatch = await req(`/api/admin/open-play-batches/${batchId}`, { method: "DELETE" });
     assert.strictEqual(delBatch.status, 200);
 
-    console.log("ALL 6 REAL SQLITE DATABASE & OPEN PLAY BATCH TESTS PASSED!");
+    console.log("7. Testing Admin Login Security (No Exposed Demo Credentials, Password Change Check & Brute-Force Lockout)...");
+    const homeHtmlRes = await fetch(`${baseUrl}/`);
+    const homeHtml = await homeHtmlRes.text();
+    assert.strictEqual(homeHtml.includes("data-demo-login"), false);
+    assert.strictEqual(homeHtml.includes("Admin@1234"), false);
+    assert.strictEqual(homeHtml.includes("Manager@1234"), false);
+
+    // Changing password must reject wrong currentPassword
+    const wrongCurrentPw = await req("/api/auth/profile", {
+      method: "PUT",
+      body: JSON.stringify({
+        fullName: "Club Administrator",
+        mobileNumber: "+639171000001",
+        currentPassword: "WrongPassword99",
+        newPassword: "NewStrongPass@2026",
+      }),
+    });
+    assert.strictEqual(wrongCurrentPw.status, 401);
+
+    // Changing password succeeds with valid currentPassword
+    const validPwChange = await req("/api/auth/profile", {
+      method: "PUT",
+      body: JSON.stringify({
+        fullName: "Club Administrator",
+        mobileNumber: "+639171000001",
+        currentPassword: "Admin@1234",
+        newPassword: "NewStrongPass@2026",
+      }),
+    });
+    assert.strictEqual(validPwChange.status, 200);
+
+    // Brute-force lockout after 5 failed attempts
+    for (let i = 0; i < 5; i += 1) {
+      const badTry = await req("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email: "admin@ejjpickleball.ph", password: "BadAttemptPassword" }),
+      });
+      assert.strictEqual(badTry.status, 401);
+    }
+    const lockedTry = await req("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: "admin@ejjpickleball.ph", password: "NewStrongPass@2026" }),
+    });
+    assert.strictEqual(lockedTry.status, 429);
+
+    console.log("ALL 7 REAL SQLITE DATABASE & SECURITY TESTS PASSED!");
   } finally {
     server.close();
   }
