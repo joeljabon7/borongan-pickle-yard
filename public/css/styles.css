@@ -571,13 +571,18 @@ body {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  border: 2px solid #0f172a;
-  background: #facc15;
-  color: #0f172a;
+  border: 2px solid #064e3b;
+  background: linear-gradient(135deg, var(--pickle-green) 0%, #059669 100%);
+  color: #ffffff;
   padding: 0.95rem 1.25rem;
   border-radius: 16px;
   box-shadow: 0 5px 0 #0f172a;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.btn-intro-cta-primary .small {
+  color: rgba(255, 255, 255, 0.88) !important;
+  opacity: 1 !important;
 }
 
 .btn-intro-cta-primary:hover {
