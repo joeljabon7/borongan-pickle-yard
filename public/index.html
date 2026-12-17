@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/css/styles.css?v=20261218c" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261218d" />
 </head>
 <body>
   <!-- Top Dark Arena Header -->
@@ -39,8 +39,8 @@
       </button>
 
       <div class="collapse navbar-collapse" id="mainNavbar">
-        <!-- Center Primary Navigation -->
-        <ul class="navbar-nav mx-lg-auto my-2 my-lg-0 gap-2 gap-lg-1 align-items-center justify-content-center nav-center-shell" role="tablist">
+        <!-- Center Primary Navigation (Hidden on Home Page) -->
+        <ul class="navbar-nav mx-lg-auto my-2 my-lg-0 gap-2 gap-lg-1 align-items-center justify-content-center nav-center-shell d-none" id="nav-center-pill" role="tablist">
           <!-- Hidden tab trigger for main booking view -->
           <li class="nav-item d-none" role="presentation">
             <button class="nav-link" id="nav-book-tab" type="button" role="tab" aria-controls="tab-book" aria-selected="false"></button>
@@ -73,7 +73,18 @@
         </ul>
 
         <!-- Right Utility Controls (Centered on Mobile) -->
-        <div class="d-flex flex-wrap flex-lg-nowrap align-items-center justify-content-center justify-content-lg-end gap-2 pt-2 pt-lg-0 pb-1 pb-lg-0 flex-shrink-0 nav-utility-group">
+        <div class="d-flex flex-wrap flex-lg-nowrap align-items-center justify-content-center justify-content-lg-end gap-2 pt-2 pt-lg-0 pb-1 pb-lg-0 flex-shrink-0 nav-utility-group ms-lg-auto" id="nav-utility-group">
+          <!-- Clean Reservations Shortcut (Shown on Home Page Only) -->
+          <button
+            type="button"
+            class="btn btn-outline-light btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2 text-nowrap"
+            id="btn-home-reservations"
+          >
+            <i class="bi bi-ticket-perforated"></i>
+            <span data-i18n="navDashboard">Reservations</span>
+            <span class="nav-booked-badge badge rounded-pill" id="home-booked-count">0</span>
+          </button>
+
           <!-- Advisory / Notifications Icon -->
           <button
             type="button"
@@ -155,8 +166,8 @@
     </div>
   </nav>
 
-  <!-- Mobile Primary Nav Bar (<lg phones: Home | Court Rental | Open Play | Reservations [count]) -->
-  <div class="mobile-mode-bar d-lg-none py-2 px-2">
+  <!-- Mobile Primary Nav Bar (<lg phones: hidden on Home Page) -->
+  <div class="mobile-mode-bar d-lg-none d-none py-2 px-2" id="mobile-primary-bar">
     <div class="container-xl px-0 d-flex justify-content-center">
       <div class="mode-switch-shell mobile-primary-shell mx-auto justify-content-center" role="tablist" aria-label="Mobile Primary Navigation">
         <button type="button" class="mode-switch-btn d-inline-flex align-items-center justify-content-center active" data-mobile-nav="home" id="mobile-home-tab" title="Home" aria-label="Home">
@@ -214,6 +225,13 @@
                     <div class="small text-white-50">Shared sessions &bull; per player</div>
                   </div>
                   <i class="bi bi-arrow-right fs-5"></i>
+                </button>
+
+                <button type="button" class="btn btn-link text-decoration-none text-court-blue fw-bold small px-1 d-inline-flex align-items-center gap-2 align-self-start" id="btn-hero-reservations">
+                  <i class="bi bi-ticket-perforated text-pickle-green"></i>
+                  <span>View Reservations</span>
+                  <span class="badge rounded-pill bg-court-blue text-white" id="hero-booked-count">0</span>
+                  <i class="bi bi-arrow-right"></i>
                 </button>
               </div>
             </div>
@@ -1643,8 +1661,8 @@
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"
   ></script>
-  <script src="/js/jsQR.js?v=20261218c"></script>
-  <script src="/js/i18n.js?v=20261218c"></script>
-  <script src="/js/app.js?v=20261218c"></script>
+  <script src="/js/jsQR.js?v=20261218d"></script>
+  <script src="/js/i18n.js?v=20261218d"></script>
+  <script src="/js/app.js?v=20261218d"></script>
 </body>
 </html>

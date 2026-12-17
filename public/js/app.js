@@ -392,6 +392,10 @@
     document.getElementById("mobile-home-tab")?.classList.toggle("active", onHomeTab);
     document.getElementById("mobile-dashboard-tab")?.classList.toggle("active", onDashTab);
     document.getElementById("mobile-nav-admin-item")?.classList.toggle("active", onAdminTab);
+    document.getElementById("nav-center-pill")?.classList.toggle("d-none", onHomeTab);
+    document.getElementById("mobile-primary-bar")?.classList.toggle("d-none", onHomeTab);
+    document.getElementById("btn-home-reservations")?.classList.toggle("d-none", !onHomeTab);
+    document.getElementById("nav-utility-group")?.classList.toggle("ms-lg-auto", onHomeTab);
     const hiddenSel = document.getElementById("calendar-booking-type");
     if (hiddenSel) hiddenSel.value = state.bookingType;
 
@@ -1154,7 +1158,9 @@
   function updateMyBookingsBadge() {
     const badge = document.getElementById("nav-booked-count");
     const mobileBadge = document.getElementById("mobile-booked-count");
-    if (!badge && !mobileBadge) return;
+    const homeBadge = document.getElementById("home-booked-count");
+    const heroBadge = document.getElementById("hero-booked-count");
+    if (!badge && !mobileBadge && !homeBadge && !heroBadge) return;
     // Merge server-wide public schedule with any local/searched bookings so every device counts accurately
     const byKey = new Map();
     for (const item of state.publicBookedSchedule || []) {
@@ -1177,7 +1183,7 @@
     const totalCount = activeItems.length;
     const titleStr = `${totalCount} active reservation${totalCount === 1 ? "" : "s"} (${bookedCount} Booked${pendingCount > 0 ? ` • ${pendingCount} Pending` : ""})`;
 
-    [badge, mobileBadge].forEach((el) => {
+    [badge, mobileBadge, homeBadge, heroBadge].forEach((el) => {
       if (!el) return;
       el.textContent = String(totalCount);
       el.classList.toggle("badge-zero", totalCount === 0);
@@ -2538,6 +2544,14 @@
     });
 
     document.getElementById("nav-dashboard-tab")?.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      goToMyBookingsPage();
+    });
+    document.getElementById("btn-home-reservations")?.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      goToMyBookingsPage();
+    });
+    document.getElementById("btn-hero-reservations")?.addEventListener("click", (ev) => {
       ev.preventDefault();
       goToMyBookingsPage();
     });
