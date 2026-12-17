@@ -591,29 +591,31 @@ async function runTests() {
     });
     assert.strictEqual(wrongCurrentPw.status, 401);
 
-    // Changing password succeeds with valid currentPassword
+    // Changing email & password succeeds with valid currentPassword
     const validPwChange = await req("/api/auth/profile", {
       method: "PUT",
       body: JSON.stringify({
         fullName: "Club Administrator",
+        email: "joeljabon7@gmail.com",
         mobileNumber: "+639171000001",
         currentPassword: "Admin@1234",
         newPassword: "NewStrongPass@2026",
       }),
     });
     assert.strictEqual(validPwChange.status, 200);
+    assert.strictEqual(validPwChange.data.user.email, "joeljabon7@gmail.com");
 
     // Brute-force lockout after 5 failed attempts
     for (let i = 0; i < 5; i += 1) {
       const badTry = await req("/api/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email: "admin@ejjpickleball.ph", password: "BadAttemptPassword" }),
+        body: JSON.stringify({ email: "joeljabon7@gmail.com", password: "BadAttemptPassword" }),
       });
       assert.strictEqual(badTry.status, 401);
     }
     const lockedTry = await req("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email: "admin@ejjpickleball.ph", password: "NewStrongPass@2026" }),
+      body: JSON.stringify({ email: "joeljabon7@gmail.com", password: "NewStrongPass@2026" }),
     });
     assert.strictEqual(lockedTry.status, 429);
 

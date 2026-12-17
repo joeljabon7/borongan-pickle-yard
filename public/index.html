@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/css/styles.css?v=20261217u" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261217v" />
 </head>
 <body>
   <!-- Top Dark Arena Header -->
@@ -135,7 +135,7 @@
                 </button>
                 <button class="dropdown-item d-flex align-items-center gap-2 py-2" id="btn-menu-change-pw" type="button">
                   <i class="bi bi-key text-warning"></i>
-                  <span>Change Password</span>
+                  <span>Email &amp; Password</span>
                 </button>
                 <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" id="btn-logout" type="button">
                   <i class="bi bi-box-arrow-right"></i>
@@ -997,34 +997,49 @@
     </div>
   </div>
 
-  <!-- ==================== CHANGE STAFF PASSWORD MODAL ==================== -->
+  <!-- ==================== STAFF ACCOUNT & PASSWORD MODAL ==================== -->
   <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
         <div class="modal-header modal-court-header">
           <h5 class="modal-title fw-bold">
-            <i class="bi bi-key me-2 text-pickle-green"></i>Change Staff Password
+            <i class="bi bi-person-gear me-2 text-pickle-green"></i>Staff Email &amp; Password
           </h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form id="change-password-form">
           <div class="modal-body p-4">
-            <div class="mb-3">
-              <label class="form-label small fw-semibold" for="cp-current-pw">Current Password</label>
-              <input type="password" class="form-control" id="cp-current-pw" autocomplete="current-password" required />
+            <div class="mb-2">
+              <label class="form-label small fw-semibold" for="cp-full-name">Full Name</label>
+              <input type="text" class="form-control" id="cp-full-name" required />
             </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold" for="cp-new-pw">New Password (min 8 characters)</label>
-              <input type="password" class="form-control" id="cp-new-pw" minlength="8" autocomplete="new-password" required />
+            <div class="row g-2 mb-2">
+              <div class="col-md-7">
+                <label class="form-label small fw-semibold" for="cp-email">Staff Login Email</label>
+                <input type="email" class="form-control" id="cp-email" autocomplete="email" required />
+              </div>
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold" for="cp-mobile">Mobile Number</label>
+                <input type="text" class="form-control" id="cp-mobile" placeholder="+63917..." required />
+              </div>
+            </div>
+            <hr class="my-3" />
+            <div class="mb-2">
+              <label class="form-label small fw-semibold" for="cp-current-pw">Current Password <span class="text-muted fw-normal">(required to change email or password)</span></label>
+              <input type="password" class="form-control" id="cp-current-pw" autocomplete="current-password" />
             </div>
             <div class="mb-2">
+              <label class="form-label small fw-semibold" for="cp-new-pw">New Password <span class="text-muted fw-normal">(optional, min 8 chars)</span></label>
+              <input type="password" class="form-control" id="cp-new-pw" minlength="8" autocomplete="new-password" />
+            </div>
+            <div class="mb-1">
               <label class="form-label small fw-semibold" for="cp-confirm-pw">Confirm New Password</label>
-              <input type="password" class="form-control" id="cp-confirm-pw" minlength="8" autocomplete="new-password" required />
+              <input type="password" class="form-control" id="cp-confirm-pw" minlength="8" autocomplete="new-password" />
             </div>
           </div>
           <div class="modal-footer bg-light">
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-pickle fw-bold">Update Password</button>
+            <button type="submit" class="btn btn-pickle fw-bold">Save Account</button>
           </div>
         </form>
       </div>
@@ -1322,7 +1337,7 @@
             </button>
             <button class="dropdown-item d-flex align-items-center gap-2 py-2" id="btn-mobile-menu-change-pw" type="button">
               <i class="bi bi-key text-warning"></i>
-              <span>Change Password</span>
+              <span>Email &amp; Password</span>
             </button>
             <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" id="btn-mobile-logout" type="button">
               <i class="bi bi-box-arrow-right"></i>
@@ -1437,8 +1452,8 @@
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"
   ></script>
-  <script src="/js/jsQR.js?v=20261217u"></script>
-  <script src="/js/i18n.js?v=20261217u"></script>
-  <script src="/js/app.js?v=20261217u"></script>
+  <script src="/js/jsQR.js?v=20261217v"></script>
+  <script src="/js/i18n.js?v=20261217v"></script>
+  <script src="/js/app.js?v=20261217v"></script>
 </body>
 </html>

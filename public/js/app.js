@@ -2948,6 +2948,12 @@
     const openChangePwModal = () => {
       if (!state.user) return;
       document.getElementById("change-password-form")?.reset();
+      const nameEl = document.getElementById("cp-full-name");
+      const emailEl = document.getElementById("cp-email");
+      const mobileEl = document.getElementById("cp-mobile");
+      if (nameEl) nameEl.value = state.user.full_name || "";
+      if (emailEl) emailEl.value = state.user.email || "";
+      if (mobileEl) mobileEl.value = state.user.mobile_number || "";
       changePwModal?.show();
     };
     document.getElementById("btn-menu-change-pw")?.addEventListener("click", openChangePwModal);
@@ -2955,30 +2961,44 @@
 
     document.getElementById("change-password-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const fullName = document.getElementById("cp-full-name").value.trim();
+      const email = document.getElementById("cp-email").value.trim().toLowerCase();
+      const mobileNumber = document.getElementById("cp-mobile").value.trim();
       const currentPassword = document.getElementById("cp-current-pw").value;
       const newPassword = document.getElementById("cp-new-pw").value;
       const confirmPassword = document.getElementById("cp-confirm-pw").value;
-      if (newPassword.length < 8) {
-        toast("New password must be at least 8 characters.", "warning");
+      const emailChanged = email !== String(state.user?.email || "").toLowerCase();
+
+      if ((newPassword || emailChanged) && !currentPassword) {
+        toast("Enter your current password to change your login email or password.", "warning");
         return;
       }
-      if (newPassword !== confirmPassword) {
-        toast("New password and confirmation do not match.", "warning");
-        return;
+      if (newPassword) {
+        if (newPassword.length < 8) {
+          toast("New password must be at least 8 characters.", "warning");
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          toast("New password and confirmation do not match.", "warning");
+          return;
+        }
       }
       try {
-        await api("/api/auth/profile", {
+        const res = await api("/api/auth/profile", {
           method: "PUT",
           body: JSON.stringify({
-            fullName: state.user.full_name,
-            mobileNumber: state.user.mobile_number,
+            fullName,
+            email,
+            mobileNumber,
             preferredLanguage: state.user.preferred_language || "en",
             currentPassword,
             newPassword,
           }),
         });
+        state.user = res.user;
+        updateAuthUI();
         changePwModal?.hide();
-        toast("Staff password updated successfully!", "success");
+        toast(res.message || "Staff account settings updated!", "success");
       } catch (err) {
         toast(err.message, "danger");
       }

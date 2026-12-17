@@ -136,6 +136,7 @@ router.get("/me", authenticate, (req, res) => {
 router.put("/profile", authenticate, async (req, res) => {
   try {
     const fullName = String(req.body.fullName || req.user.full_name).trim();
+    const newEmail = String(req.body.email || req.user.email).trim().toLowerCase();
     const mobile = normalizePHMobile(req.body.mobileNumber || req.user.mobile_number);
     const preferredLanguage = req.body.preferredLanguage === "fil" ? "fil" : "en";
     const currentPassword = req.body.currentPassword ? String(req.body.currentPassword) : "";
@@ -144,16 +145,27 @@ router.put("/profile", authenticate, async (req, res) => {
     if (fullName.length < 2) {
       return res.status(400).json({ error: "Full name must be at least 2 characters." });
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+      return res.status(400).json({ error: "Please enter a valid staff email address." });
+    }
     if (!isValidPHMobile(mobile)) {
       return res.status(400).json({ error: "Mobile number must follow Philippine format +639XXXXXXXXX." });
     }
 
-    if (newPassword) {
-      if (newPassword.length < 8) {
-        return res.status(400).json({ error: "New password must be at least 8 characters." });
+    const emailChanged = newEmail !== String(req.user.email || "").toLowerCase();
+    if (emailChanged) {
+      const dupRes = await db.query(
+        "SELECT id FROM users WHERE LOWER(email) = LOWER($1) AND id <> $2 LIMIT 1",
+        [newEmail, req.user.id]
+      );
+      if (dupRes.rows.length > 0) {
+        return res.status(409).json({ error: "That email address is already used by another staff account." });
       }
+    }
+
+    if (newPassword || emailChanged) {
       if (!currentPassword) {
-        return res.status(400).json({ error: "Current password is required to set a new password." });
+        return res.status(400).json({ error: "Current password is required to change your login email or password." });
       }
       const userPassRes = await db.query("SELECT password_hash FROM users WHERE id = $1", [req.user.id]);
       const hash = userPassRes.rows[0]?.password_hash || "";
@@ -161,25 +173,23 @@ router.put("/profile", authenticate, async (req, res) => {
       if (!matches) {
         return res.status(401).json({ error: "Current password is incorrect." });
       }
+    }
+
+    if (newPassword) {
+      if (newPassword.length < 8) {
+        return res.status(400).json({ error: "New password must be at least 8 characters." });
+      }
       const newHash = await bcrypt.hash(newPassword, 10);
       await db.query(
-        `UPDATE users SET full_name = $1, mobile_number = $2, preferred_language = $3, password_hash = $4, updated_at = NOW()
-         WHERE id = $5`,
-        [fullName, mobile, preferredLanguage, newHash, req.user.id]
+        `UPDATE users SET full_name = $1, email = $2, mobile_number = $3, preferred_language = $4, password_hash = $5, updated_at = NOW()
+         WHERE id = $6`,
+        [fullName, newEmail, mobile, preferredLanguage, newHash, req.user.id]
       );
-      await logAudit({
-        userId: req.user.id,
-        action: "STAFF_PASSWORD_CHANGED",
-        entityType: "users",
-        entityId: req.user.id,
-        details: "Staff updated account password",
-        ipAddress: getClientIp(req),
-      });
     } else {
       await db.query(
-        `UPDATE users SET full_name = $1, mobile_number = $2, preferred_language = $3, updated_at = NOW()
-         WHERE id = $4`,
-        [fullName, mobile, preferredLanguage, req.user.id]
+        `UPDATE users SET full_name = $1, email = $2, mobile_number = $3, preferred_language = $4, updated_at = NOW()
+         WHERE id = $5`,
+        [fullName, newEmail, mobile, preferredLanguage, req.user.id]
       );
     }
 
@@ -188,7 +198,32 @@ router.put("/profile", authenticate, async (req, res) => {
        FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1`,
       [req.user.id]
     );
-    res.json({ message: "Staff profile updated.", user: updated.rows[0] });
+    const updatedUser = updated.rows[0];
+
+    if (emailChanged || newPassword) {
+      const refreshedToken = signAuthToken({
+        id: updatedUser.id,
+        email: updatedUser.email,
+        role_name: updatedUser.role,
+      });
+      res.cookie("ejj_token", refreshedToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: env.nodeEnv === "production",
+        maxAge: 12 * 3600 * 1000,
+        path: "/",
+      });
+      await logAudit({
+        userId: req.user.id,
+        action: newPassword ? "STAFF_ACCOUNT_SECURITY_UPDATED" : "STAFF_EMAIL_CHANGED",
+        entityType: "users",
+        entityId: req.user.id,
+        details: `Updated account (${updatedUser.email}${newPassword ? ", password changed" : ""})`,
+        ipAddress: getClientIp(req),
+      });
+    }
+
+    res.json({ message: "Staff account settings updated.", user: updatedUser });
   } catch (err) {
     console.error("Profile update error:", err);
     res.status(500).json({ error: "Failed to update profile." });
