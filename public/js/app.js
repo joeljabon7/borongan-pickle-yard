@@ -269,6 +269,12 @@
       document.title = `${s.app_name} — Court Booking & Management (PH)`;
       document.getElementById("brand-app-name").textContent = s.app_name;
       document.getElementById("brand-subtitle").textContent = s.brand_subtitle;
+      const introAboutName = document.getElementById("intro-about-name");
+      const introInlineName = document.getElementById("intro-about-inline-name");
+      const introAddress = document.getElementById("intro-club-address");
+      if (introAboutName && s.app_name) introAboutName.textContent = s.app_name;
+      if (introInlineName && s.app_name) introInlineName.textContent = s.app_name;
+      if (introAddress && s.club_address) introAddress.textContent = s.club_address;
       syncModeUI();
 
       // Apply max advance booking date
@@ -374,13 +380,16 @@
 
   function syncModeUI() {
     const isOpenPlay = state.bookingType === "open_play";
-    const onBookTab = document.getElementById("tab-book")?.classList.contains("active") !== false;
+    const onHomeTab = document.getElementById("tab-home")?.classList.contains("active") === true;
+    const onBookTab = document.getElementById("tab-book")?.classList.contains("active") === true;
     const onDashTab = document.getElementById("tab-dashboard")?.classList.contains("active") === true;
     const onAdminTab = document.getElementById("tab-admin")?.classList.contains("active") === true;
     document.querySelectorAll("[data-mode-toggle]").forEach((btn) => {
       const matches = btn.dataset.modeToggle === state.bookingType;
       btn.classList.toggle("active", matches && onBookTab);
     });
+    document.getElementById("nav-home-tab")?.classList.toggle("active", onHomeTab);
+    document.getElementById("mobile-home-tab")?.classList.toggle("active", onHomeTab);
     document.getElementById("mobile-dashboard-tab")?.classList.toggle("active", onDashTab);
     document.getElementById("mobile-nav-admin-item")?.classList.toggle("active", onAdminTab);
     const hiddenSel = document.getElementById("calendar-booking-type");
@@ -462,6 +471,12 @@
     syncModeUI();
     const data = await api(`/api/courts/availability/overview?date=${encodeURIComponent(state.dateISO)}`);
     state.calendars = data.calendars || [];
+    const c1 = state.calendars.find((c) => c.court?.court_code === "C1")?.court;
+    const c2 = state.calendars.find((c) => c.court?.court_code === "C2")?.court;
+    const c1RateEl = document.getElementById("intro-c1-rate");
+    const c2RateEl = document.getElementById("intro-c2-rate");
+    if (c1 && c1RateEl) c1RateEl.textContent = `${php(c1.hourly_rate)}/hr • Open Play ${php(c1.open_play_rate)}/p`;
+    if (c2 && c2RateEl) c2RateEl.textContent = `${php(c2.hourly_rate)}/hr • Open Play ${php(c2.open_play_rate)}/p`;
     if (state.adminCourtsCache.length === 0 && state.calendars.length > 0) {
       populateAdminCourtSelectors(state.calendars.map((c) => c.court));
     }
@@ -1172,6 +1187,7 @@
 
   function switchMainTab(targetPaneId) {
     const map = [
+      { paneId: "tab-home", navId: "nav-home-tab" },
       { paneId: "tab-book", navId: "nav-book-tab" },
       { paneId: "tab-dashboard", navId: "nav-dashboard-tab" },
       { paneId: "tab-admin", navId: "nav-admin-tab" },
@@ -1195,6 +1211,11 @@
     }
     syncModeUI();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function goToIntroHomeTab() {
+    switchMainTab("tab-home");
+    document.getElementById("floating-booking-bar")?.classList.add("d-none");
   }
 
   function goToHomeBookTab() {
@@ -2448,6 +2469,36 @@
       el.addEventListener("click", (ev) => {
         ev.preventDefault();
         goToHomeBookTab();
+      });
+    });
+
+    document.querySelectorAll('[data-action="go-intro-home"]').forEach((el) => {
+      el.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        goToIntroHomeTab();
+      });
+    });
+
+    document.getElementById("nav-home-tab")?.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      goToIntroHomeTab();
+    });
+    document.getElementById("mobile-home-tab")?.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      goToIntroHomeTab();
+    });
+
+    document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const targetEl = document.getElementById(btn.dataset.copyTarget);
+        const text = targetEl?.textContent?.trim();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(`Copied: ${text}`, "info");
+        } catch {
+          toast("Copy not supported on this browser.", "warning");
+        }
       });
     });
 

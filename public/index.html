@@ -20,13 +20,13 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/css/styles.css?v=20261217v" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261218a" />
 </head>
 <body>
   <!-- Top Dark Arena Header -->
   <nav class="navbar navbar-expand-lg sticky-top sports-navbar py-2">
     <div class="container-xxl">
-      <a class="navbar-brand d-flex align-items-center gap-2 text-white me-2 flex-grow-1 flex-lg-grow-0 flex-lg-shrink-0" href="#" id="brand-home-link" data-action="go-home-book" style="min-width: 0;">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white me-2 flex-grow-1 flex-lg-grow-0 flex-lg-shrink-0" href="#" id="brand-home-link" data-action="go-intro-home" style="min-width: 0;">
         <span class="brand-icon-box flex-shrink-0"><i class="bi bi-dribbble"></i></span>
         <div class="min-w-0" style="min-width: 0;">
           <span class="fw-800 lh-1 brand-title-text" id="brand-app-name">BORONGAN PICKLE YARD</span>
@@ -43,10 +43,16 @@
         <ul class="navbar-nav mx-lg-auto my-2 my-lg-0 gap-2 gap-lg-1 align-items-center justify-content-center nav-center-shell" role="tablist">
           <!-- Hidden tab trigger for main booking view -->
           <li class="nav-item d-none" role="presentation">
-            <button class="nav-link active" id="nav-book-tab" type="button" role="tab" aria-controls="tab-book" aria-selected="true"></button>
+            <button class="nav-link" id="nav-book-tab" type="button" role="tab" aria-controls="tab-book" aria-selected="false"></button>
           </li>
           <li class="nav-item d-none d-lg-block" role="presentation">
-            <button type="button" class="nav-link mode-nav-btn rounded-pill px-3 px-lg-2 px-xl-3 d-inline-flex align-items-center gap-2 text-nowrap active" data-mode-toggle="court_rental">
+            <button class="nav-link rounded-pill px-3 px-lg-2 px-xl-3 d-inline-flex align-items-center gap-2 text-nowrap active" id="nav-home-tab" type="button" role="tab" aria-controls="tab-home" aria-selected="true">
+              <i class="bi bi-house-door"></i>
+              <span>Home</span>
+            </button>
+          </li>
+          <li class="nav-item d-none d-lg-block" role="presentation">
+            <button type="button" class="nav-link mode-nav-btn rounded-pill px-3 px-lg-2 px-xl-3 d-inline-flex align-items-center gap-2 text-nowrap" data-mode-toggle="court_rental">
               <i class="bi bi-grid"></i>
               <span>Court Rental</span>
             </button>
@@ -149,11 +155,14 @@
     </div>
   </nav>
 
-  <!-- Mobile Primary Nav Bar (<lg phones: Court Rental | Open Play | Reservations [count]) -->
+  <!-- Mobile Primary Nav Bar (<lg phones: Home | Court Rental | Open Play | Reservations [count]) -->
   <div class="mobile-mode-bar d-lg-none py-2 px-2">
     <div class="container-xl px-0 d-flex justify-content-center">
       <div class="mode-switch-shell mobile-primary-shell mx-auto justify-content-center" role="tablist" aria-label="Mobile Primary Navigation">
-        <button type="button" class="mode-switch-btn d-inline-flex align-items-center justify-content-center gap-1 active" data-mode-toggle="court_rental">
+        <button type="button" class="mode-switch-btn d-inline-flex align-items-center justify-content-center active" data-mobile-nav="home" id="mobile-home-tab" title="Home" aria-label="Home">
+          <i class="bi bi-house-door"></i>
+        </button>
+        <button type="button" class="mode-switch-btn d-inline-flex align-items-center justify-content-center gap-1" data-mode-toggle="court_rental">
           <i class="bi bi-grid"></i>
           <span>Court Rental</span>
         </button>
@@ -173,8 +182,190 @@
   <!-- Main Content -->
   <main class="container-xl my-3 pb-5">
     <div class="tab-content">
+      <!-- ==================== TAB 0: INTRODUCTION / LANDING MAIN PAGE ==================== -->
+      <div class="tab-pane fade show active" id="tab-home" role="tabpanel">
+        <!-- Hero Section -->
+        <section class="intro-hero-card bg-white border rounded-4 shadow-sm p-3 p-md-5 mb-4">
+          <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+              <div class="intro-eyebrow mb-3">
+                <i class="bi bi-circle-fill text-pickle-green" style="font-size: 0.55rem;"></i>
+                <span>PICKLEBALL &bull; <span id="intro-eyebrow-loc">BORONGAN CITY, EASTERN SAMAR</span></span>
+              </div>
+              <h1 class="intro-hero-title mb-3">
+                RESERVE<br />YOUR<br />SLOT
+              </h1>
+              <p class="text-muted mb-4" style="max-width: 440px; font-size: 1rem; line-height: 1.55;">
+                Rent a court for your group or drop in to open play. Pick a time, send your payment, and you&rsquo;re on.
+              </p>
+
+              <div class="d-flex flex-column gap-3" style="max-width: 400px;">
+                <button type="button" class="btn-intro-cta-primary" data-mode-toggle="court_rental">
+                  <div class="text-start">
+                    <div class="fw-800 fs-6 lh-sm">BOOK A COURT</div>
+                    <div class="small opacity-75">Pick your date &amp; time</div>
+                  </div>
+                  <i class="bi bi-arrow-right fs-5"></i>
+                </button>
+
+                <button type="button" class="btn-intro-cta-dark" data-mode-toggle="open_play">
+                  <div class="text-start">
+                    <div class="fw-800 fs-6 lh-sm">JOIN OPEN PLAY</div>
+                    <div class="small text-white-50">Shared sessions &bull; per player</div>
+                  </div>
+                  <i class="bi bi-arrow-right fs-5"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="intro-photo-wrap position-relative">
+                <div class="intro-ball-badge" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                    <circle cx="32" cy="32" r="29" fill="#facc15" stroke="#0f172a" stroke-width="5"/>
+                    <circle cx="22" cy="20" r="3.4" fill="#0f172a"/>
+                    <circle cx="37" cy="18" r="3.4" fill="#0f172a"/>
+                    <circle cx="46" cy="30" r="3.4" fill="#0f172a"/>
+                    <circle cx="32" cy="32" r="3.4" fill="#0f172a"/>
+                    <circle cx="19" cy="35" r="3.4" fill="#0f172a"/>
+                    <circle cx="28" cy="46" r="3.4" fill="#0f172a"/>
+                    <circle cx="42" cy="44" r="3.4" fill="#0f172a"/>
+                  </svg>
+                </div>
+                <div class="intro-photo-frame shadow">
+                  <img src="/images/court-outdoor.jpg" alt="Borongan Pickle Yard Court" class="intro-hero-img" />
+                  <div class="intro-photo-pill shadow-sm">
+                    <i class="bi bi-geo-alt-fill text-pickle-green"></i>
+                    <span id="intro-photo-loc">Borongan City, Eastern Samar</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- About & Courts Preview Section -->
+        <section class="bg-white border rounded-4 shadow-sm p-3 p-md-5 mb-4">
+          <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+              <div class="intro-section-kicker mb-2">&mdash; ABOUT</div>
+              <h2 class="h3 fw-800 text-court-blue mb-3">
+                About <span id="intro-about-name">Borongan Pickle Yard</span>.
+              </h2>
+              <p class="text-muted mb-3" style="font-size: 1rem; line-height: 1.65;">
+                <span id="intro-about-inline-name">Borongan Pickle Yard</span> is a pickleball venue in Borongan City, Eastern Samar featuring both Indoor and Outdoor courts. It runs organized Open Play sessions and private court rentals, so you can play with your group or drop in solo.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="intro-about-chip"><i class="bi bi-check2 text-pickle-green"></i> Runs organized open play</span>
+                <span class="intro-about-chip"><i class="bi bi-check2 text-pickle-green"></i> Indoor &amp; Outdoor courts</span>
+                <span class="intro-about-chip"><i class="bi bi-check2 text-pickle-green"></i> Instant QR pass</span>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <div class="card intro-court-card h-100 border rounded-4 overflow-hidden shadow-sm">
+                    <img src="/images/court-indoor.jpg" alt="Court 1 Indoor" class="intro-court-thumb" />
+                    <div class="card-body p-3 d-flex flex-column justify-content-between">
+                      <div>
+                        <span class="badge bg-court-blue mb-1">Indoor</span>
+                        <h3 class="h6 fw-800 text-court-blue mb-1">Court 1 Indoor</h3>
+                        <div class="small text-muted mb-2" id="intro-c1-rate">₱350/hr &bull; Open Play ₱120/p</div>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-outline-success rounded-pill fw-bold w-100" data-mode-toggle="court_rental">
+                        Book Indoor <i class="bi bi-arrow-right ms-1"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="card intro-court-card h-100 border rounded-4 overflow-hidden shadow-sm">
+                    <img src="/images/court-outdoor.jpg" alt="Court 2 Outdoor" class="intro-court-thumb" />
+                    <div class="card-body p-3 d-flex flex-column justify-content-between">
+                      <div>
+                        <span class="badge bg-pickle-green mb-1">Outdoor</span>
+                        <h3 class="h6 fw-800 text-court-blue mb-1">Court 2 Outdoor</h3>
+                        <div class="small text-muted mb-2" id="intro-c2-rate">₱300/hr &bull; Open Play ₱100/p</div>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-outline-success rounded-pill fw-bold w-100" data-mode-toggle="open_play">
+                        Join Open Play <i class="bi bi-arrow-right ms-1"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Location / How To Get There Section -->
+        <section class="bg-white border rounded-4 shadow-sm p-3 p-md-5">
+          <div class="intro-section-kicker mb-2">&mdash; LOCATION</div>
+          <h2 class="h3 fw-800 text-court-blue mb-4">How to get there.</h2>
+          <div class="row g-4 align-items-stretch">
+            <div class="col-lg-5">
+              <div class="intro-loc-card border rounded-4 p-4 h-100 d-flex flex-column justify-content-between bg-light">
+                <div>
+                  <div class="fw-bold text-court-blue mb-2" id="intro-club-address" style="font-size: 1rem;">
+                    Borongan City, Eastern Samar, 6800 Philippines
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 mb-3" data-copy-target="intro-club-address">
+                    <i class="bi bi-clipboard me-1"></i> Copy
+                  </button>
+
+                  <div class="border-top pt-3 mt-1">
+                    <div class="d-flex justify-content-between align-items-center mb-3 small">
+                      <span class="text-uppercase text-muted fw-bold" style="letter-spacing: 0.08em;">CITY</span>
+                      <span class="fw-bold text-court-blue">Borongan City</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                      <span class="mono small text-muted" id="intro-coords">11.608500, 125.432800</span>
+                      <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-copy-target="intro-coords">
+                        Copy
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Borongan+City+Eastern+Samar+Philippines"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-court rounded-pill px-4 fw-semibold flex-grow-1"
+                  >
+                    <i class="bi bi-geo-alt me-1"></i> Google Maps
+                  </a>
+                  <a
+                    href="https://www.waze.com/ul?q=Borongan+City+Eastern+Samar&navigate=yes"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-outline-dark rounded-pill px-4 fw-semibold flex-grow-1"
+                  >
+                    <i class="bi bi-compass me-1"></i> Waze
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-7">
+              <div class="intro-map-card border rounded-4 overflow-hidden h-100">
+                <iframe
+                  title="Borongan Pickle Yard Location Map"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=125.4150%2C11.5950%2C125.4500%2C11.6220&layer=mapnik&marker=11.6085%2C125.4328"
+                  class="w-100 h-100 border-0"
+                  style="min-height: 290px;"
+                  loading="lazy"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
       <!-- ==================== TAB 1: BOOK & CALENDAR ==================== -->
-      <div class="tab-pane fade show active" id="tab-book" role="tabpanel">
+      <div class="tab-pane fade" id="tab-book" role="tabpanel">
         <!-- Horizontal Date Cards Strip + Filter Controls -->
         <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 mb-3">
           <div id="date-strip-container" class="date-strip-scroll flex-grow-1 w-100" style="min-width: 0;"></div>
@@ -203,7 +394,7 @@
         <div class="mybookings-shell mx-auto">
           <!-- Top Header Bar -->
           <div class="d-flex align-items-center justify-content-between mb-3">
-            <button type="button" class="btn btn-light mybookings-back-btn shadow-sm" data-action="go-home-book" aria-label="Back to Courts">
+            <button type="button" class="btn btn-light mybookings-back-btn shadow-sm" data-action="go-intro-home" aria-label="Back to Home">
               <i class="bi bi-arrow-left"></i>
             </button>
             <h2 class="h5 fw-800 mb-0 text-court-blue text-center" data-i18n="navDashboard">Reservations</h2>
@@ -1452,8 +1643,8 @@
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"
   ></script>
-  <script src="/js/jsQR.js?v=20261217v"></script>
-  <script src="/js/i18n.js?v=20261217v"></script>
-  <script src="/js/app.js?v=20261217v"></script>
+  <script src="/js/jsQR.js?v=20261218a"></script>
+  <script src="/js/i18n.js?v=20261218a"></script>
+  <script src="/js/app.js?v=20261218a"></script>
 </body>
 </html>
