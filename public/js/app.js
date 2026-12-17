@@ -1185,7 +1185,36 @@
     });
   }
 
-  function switchMainTab(targetPaneId) {
+  function getViewHash(paneId, bookingType = state.bookingType) {
+    if (paneId === "tab-dashboard") return "#reservations";
+    if (paneId === "tab-admin") return "#admin";
+    if (paneId === "tab-book") return bookingType === "open_play" ? "#open-play" : "#court-rental";
+    return "#home";
+  }
+
+  function parseViewFromHash(hashStr) {
+    const h = String(hashStr || "").toLowerCase();
+    if (h === "#court-rental") return { paneId: "tab-book", bookingType: "court_rental" };
+    if (h === "#open-play") return { paneId: "tab-book", bookingType: "open_play" };
+    if (h === "#reservations") return { paneId: "tab-dashboard", bookingType: state.bookingType };
+    if (h === "#admin") return { paneId: "tab-admin", bookingType: state.bookingType };
+    return { paneId: "tab-home", bookingType: state.bookingType };
+  }
+
+  function pushViewHistory(paneId, bookingType = state.bookingType) {
+    const nextHash = getViewHash(paneId, bookingType);
+    const cur = history.state;
+    if (cur && cur.paneId === paneId && (paneId !== "tab-book" || cur.bookingType === bookingType)) {
+      return;
+    }
+    try {
+      history.pushState({ paneId, bookingType }, "", nextHash);
+    } catch {
+      // Ignore history API restrictions
+    }
+  }
+
+  function switchMainTab(targetPaneId, options = {}) {
     const map = [
       { paneId: "tab-home", navId: "nav-home-tab" },
       { paneId: "tab-book", navId: "nav-book-tab" },
@@ -1208,6 +1237,9 @@
     const mainNav = document.getElementById("mainNavbar");
     if (mainNav && mainNav.classList.contains("show")) {
       bootstrap.Collapse.getOrCreateInstance(mainNav).hide();
+    }
+    if (!options.skipHistory) {
+      pushViewHistory(targetPaneId, options.bookingType || state.bookingType);
     }
     syncModeUI();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2163,21 +2195,24 @@
     document.querySelectorAll("[data-mode-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextMode = btn.dataset.modeToggle;
+        const modeChanged = state.bookingType !== nextMode;
         const onBookTab = document.getElementById("tab-book")?.classList.contains("active");
+
+        if (modeChanged) {
+          state.bookingType = nextMode;
+          if (state.selectedSlot?.batchId || state.bookingType === "open_play") {
+            state.selectedSlot = null;
+          }
+        }
+
         if (!onBookTab) {
-          switchMainTab("tab-book");
+          switchMainTab("tab-book", { bookingType: nextMode });
+        } else if (modeChanged) {
+          pushViewHistory("tab-book", nextMode);
         }
-        if (state.bookingType === nextMode) {
-          syncModeUI();
-          updateFloatingBookingBar();
-          return;
-        }
-        state.bookingType = nextMode;
-        if (state.selectedSlot?.batchId || state.bookingType === "open_play") {
-          state.selectedSlot = null;
-        }
+
         syncModeUI();
-        if (state.selectedSlot) {
+        if (state.selectedSlot && modeChanged) {
           refreshSelectionQuote();
         } else {
           renderCalendar();
@@ -3894,6 +3929,12 @@
   async function init() {
     await initCsrf();
     bindEvents();
+
+    const initialView = parseViewFromHash(window.location.hash);
+    if (initialView.paneId === "tab-book" && initialView.bookingType) {
+      state.bookingType = initialView.bookingType;
+    }
+
     await loadAppSettings();
     if (state.settings?.default_language) {
       applyLanguage(state.settings.default_language);
@@ -3908,6 +3949,54 @@
     ]);
     await checkSession();
     refreshConfirmedRentalsForAlarm();
+
+    const startPane =
+      initialView.paneId === "tab-admin" && !state.user ? "tab-home" : initialView.paneId;
+    try {
+      history.replaceState(
+        { paneId: startPane, bookingType: state.bookingType },
+        "",
+        getViewHash(startPane, state.bookingType)
+      );
+    } catch {
+      // Ignore history API restrictions
+    }
+    if (startPane !== "tab-home") {
+      switchMainTab(startPane, { skipHistory: true });
+      if (startPane === "tab-book") updateFloatingBookingBar();
+      if (startPane === "tab-dashboard") document.getElementById("floating-booking-bar")?.classList.add("d-none");
+    }
+
+    window.addEventListener("popstate", (ev) => {
+      document.querySelectorAll(".modal.show").forEach((m) => {
+        if (m.id !== "timesUpModal") {
+          bootstrap.Modal.getInstance(m)?.hide();
+        }
+      });
+      const target = ev.state?.paneId ? ev.state : parseViewFromHash(window.location.hash);
+      let nextPane = target.paneId || "tab-home";
+      if (nextPane === "tab-admin" && !state.user) nextPane = "tab-home";
+
+      if (nextPane === "tab-book" && target.bookingType && state.bookingType !== target.bookingType) {
+        state.bookingType = target.bookingType;
+        state.selectedSlot = null;
+      }
+
+      switchMainTab(nextPane, { skipHistory: true });
+      if (nextPane === "tab-home") {
+        document.getElementById("floating-booking-bar")?.classList.add("d-none");
+      } else if (nextPane === "tab-book") {
+        renderCalendar();
+        updateFloatingBookingBar();
+      } else if (nextPane === "tab-dashboard") {
+        document.getElementById("floating-booking-bar")?.classList.add("d-none");
+        loadGuestLookup();
+        loadPublicBookedSchedule();
+      } else if (nextPane === "tab-admin") {
+        document.getElementById("floating-booking-bar")?.classList.add("d-none");
+        loadAdminPortal();
+      }
+    });
 
     // Keep schedule & reservation badge counts synchronized across devices
     const syncAcrossDevices = () => {
