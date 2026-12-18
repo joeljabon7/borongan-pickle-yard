@@ -1382,7 +1382,7 @@
             body: JSON.stringify({
               reason: "Cancelled by customer before payment",
               bookingReference: booking.booking_reference,
-              verifyContactOrEmail: booking.customer_email,
+              verifyContactOrEmail: booking.customer_contact || booking.customer_email || "",
             }),
           });
           receiptModal.hide();
@@ -2009,7 +2009,7 @@
         <td class="mono fw-bold">${esc(b.booking_reference)}<div>${bookingTypeBadge(b.booking_type, b.player_count)}</div></td>
         <td>
           <strong>${esc(b.customer_name)}</strong> • ${esc(b.customer_contact)}
-          <div class="text-muted" style="font-size:0.72rem">${esc(b.customer_address)} • ${esc(b.customer_email)}</div>
+          <div class="text-muted" style="font-size:0.72rem">${esc(b.customer_address)}${b.customer_email ? ` • ${esc(b.customer_email)}` : ""}</div>
         </td>
         <td>${esc(b.court_code)} • ${mmddyyyy(b.booking_date)} <span class="mono">${esc(sched)}</span></td>
         <td class="fw-bold">${php(b.total_amount)}</td>
@@ -2116,7 +2116,7 @@
         <td class="fw-semibold">${esc(c.customer_name)}</td>
         <td>${esc(c.customer_address)}</td>
         <td class="mono">${esc(c.customer_contact)}</td>
-        <td>${esc(c.customer_email)}</td>
+        <td>${esc(c.customer_email || "—")}</td>
         <td>${c.booking_count} / ${php(c.total_spent)}</td>
         <td>${mmddyyyy(c.last_booking_date)}</td>
       </tr>
@@ -2380,7 +2380,7 @@
       const bookingForm = document.getElementById("guest-booking-form");
       state.selectedSlot = null;
       bookingForm.classList.remove("was-validated");
-      ["cust-name", "cust-address", "cust-contact", "cust-email", "booking-notes-input"].forEach((id) => {
+      ["cust-name", "cust-address", "cust-contact", "booking-notes-input"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) {
           el.value = "";
@@ -2438,19 +2438,16 @@
       const nameEl = document.getElementById("cust-name");
       const addrEl = document.getElementById("cust-address");
       const contactEl = document.getElementById("cust-contact");
-      const emailEl = document.getElementById("cust-email");
 
       const nameVal = nameEl.value.trim();
       const addrVal = addrEl.value.trim();
       const contactClean = contactEl.value.replace(/[\s-]/g, "");
-      const emailVal = emailEl.value.trim();
 
       nameEl.setCustomValidity(nameVal.length >= 2 ? "" : "Please enter your full name.");
       addrEl.setCustomValidity(addrVal.length >= 3 ? "" : "Please enter your complete address.");
       contactEl.setCustomValidity(
         PH_MOBILE_REGEX.test(contactClean) ? "" : "Enter a valid PH mobile number (e.g. 0917 555 1234 or +639175551234)."
       );
-      emailEl.setCustomValidity(emailVal.includes("@") ? "" : "Please enter a valid email address.");
 
       if (!bookingForm.checkValidity()) {
         bookingForm.classList.add("was-validated");
@@ -2469,7 +2466,7 @@
             customerName: nameVal,
             customerAddress: addrVal,
             customerContact: contactEl.value.trim(),
-            customerEmail: emailVal,
+            customerEmail: "",
             courtId: state.selectedSlot.courtId,
             bookingType: state.bookingType,
             batchId: state.selectedSlot.batchId || undefined,
@@ -3170,7 +3167,7 @@
         if (!b) return;
         document.getElementById("resched-booking-id").value = b.id;
         document.getElementById("resched-booking-ref").value = b.booking_reference;
-        document.getElementById("resched-verify-contact").value = b.customer_email;
+        document.getElementById("resched-verify-contact").value = b.customer_contact || b.customer_email || "";
         document.getElementById("resched-court").innerHTML = state.calendars
           .map((c) => `<option value="${c.court.id}" ${Number(c.court.id) === Number(b.court_id) ? "selected" : ""}>${esc(c.court.name)}</option>`)
           .join("");
@@ -3191,7 +3188,7 @@
             body: JSON.stringify({
               reason: "Cancelled by customer",
               bookingReference: b.booking_reference,
-              verifyContactOrEmail: b.customer_email,
+              verifyContactOrEmail: b.customer_contact || b.customer_email || "",
             }),
           });
           toast(data.message, "warning");

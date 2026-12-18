@@ -842,7 +842,7 @@ router.get("/customers", async (_req, res) => {
 
     const guestMap = new Map();
     for (const row of bRes.rows) {
-      const key = `${row.customer_email.toLowerCase()}__${row.customer_contact}`;
+      const key = `${String(row.customer_email || "").toLowerCase()}__${row.customer_contact}`;
       if (!guestMap.has(key)) {
         guestMap.set(key, {
           customer_name: row.customer_name,

@@ -529,14 +529,13 @@ async function runTests() {
     });
     assert.strictEqual(overCapJoin.status, 409);
 
-    // Join late-night Batch 2 (21:00-25:00) and cancel it to verify 25:00 cutoff handling works cleanly
+    // Join late-night Batch 2 (21:00-25:00) without email and cancel via mobile contact
     const joinLate = await req("/api/bookings", {
       method: "POST",
       body: JSON.stringify({
         customerName: "Night Owl",
         customerAddress: "Borongan City",
         customerContact: "09175550004",
-        customerEmail: "night@example.ph",
         courtId: lateBatch.courtId,
         bookingType: "open_play",
         batchId: lateBatch.id,
@@ -551,7 +550,7 @@ async function runTests() {
       body: JSON.stringify({
         reason: "Testing late batch cancel",
         bookingReference: joinLate.data.booking.booking_reference,
-        verifyContactOrEmail: "night@example.ph",
+        verifyContactOrEmail: "09175550004",
       }),
     });
     assert.strictEqual(cancelLate.status, 200);

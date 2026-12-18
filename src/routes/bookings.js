@@ -58,7 +58,7 @@ function authorizeGuestOrStaff(req, booking) {
   if (!contactOrEmail) return false;
   const normPhone = normalizePHMobile(contactOrEmail);
   return (
-    contactOrEmail === booking.customer_email.toLowerCase() ||
+    (booking.customer_email && contactOrEmail === booking.customer_email.toLowerCase()) ||
     normPhone === booking.customer_contact ||
     contactOrEmail === booking.customer_contact.toLowerCase()
   );
@@ -351,7 +351,7 @@ router.get("/lookup", async (req, res) => {
           pRef === qLower ||
           (qNumericId !== null && Number(b.id) === qNumericId) ||
           (qLower.length >= 4 && !qLower.includes("@") && (bRef.endsWith(qLower) || pRef.endsWith(qLower))) ||
-          b.customer_email.toLowerCase() === qLower ||
+          (b.customer_email && b.customer_email.toLowerCase() === qLower) ||
           b.customer_contact === qNormPhone ||
           b.customer_contact.toLowerCase() === qLower
         );
@@ -397,7 +397,7 @@ router.post("/", optionalAuth, async (req, res) => {
     if (!isValidPHMobile(customerContact)) {
       return res.status(400).json({ error: "Contact No. must be a valid Philippine mobile number (+639XXXXXXXXX or 09XXXXXXXXX)." });
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+    if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       return res.status(400).json({ error: "Please enter a valid Email address." });
     }
     if (!ALLOWED_BOOKING_TYPES.has(bookingType)) {

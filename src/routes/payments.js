@@ -92,7 +92,7 @@ router.get("/lookup", async (req, res) => {
         return (
           p.reference_number.toLowerCase() === queryStr ||
           p.booking_reference.toLowerCase() === queryStr ||
-          p.payer_email.toLowerCase() === queryStr ||
+          (p.payer_email && p.payer_email.toLowerCase() === queryStr) ||
           p.payer_contact.toLowerCase().includes(queryStr)
         );
       }
